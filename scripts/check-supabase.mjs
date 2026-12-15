@@ -24,7 +24,13 @@ try {
     assert.ok(created.data.user && !created.error, 'Synthetic account created');
     users.push(created.data.user.id);
     const client = createClient(url, anon, options);
-    const signed = await client.auth.signInWithPassword({ email, password });
+    let signed;
+    if (i === 0) {
+      const generated = await admin.auth.admin.generateLink({ type: 'magiclink', email });
+      const otp = generated.data.properties?.email_otp;
+      assert.ok(otp && /^[0-9]{8}$/.test(otp), 'Eight-digit email OTP generated without sending email');
+      signed = await client.auth.verifyOtp({ email, token: otp, type: 'email' });
+    } else signed = await client.auth.signInWithPassword({ email, password });
     assert.ok(signed.data.session && !signed.error, 'Synthetic account authentication works');
     clients.push({ client, token: signed.data.session.access_token });
   }

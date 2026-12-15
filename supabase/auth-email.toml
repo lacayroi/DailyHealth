@@ -1,0 +1,8 @@
+# Apply after configuring custom SMTP. The free default sender blocks template changes.
+[auth.email.template.magic_link]
+subject = "Mã đăng nhập DailyHealth"
+content_path = "./supabase/templates/login.html"
+
+[auth.email.template.confirmation]
+subject = "Mã xác nhận tài khoản DailyHealth"
+content_path = "./supabase/templates/login.html"

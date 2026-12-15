@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font-family:Arial,sans-serif;line-height:1.6;color:#18382f">
+  <h2>Đăng nhập DailyHealth</h2>
+  <p>Nhập mã dưới đây vào app DailyHealth đang mở trên thiết bị của bạn:</p>
+  <p style="font-size:30px;letter-spacing:5px;font-weight:bold">{{ .Token }}</p>
+  <p>Mã có hiệu lực 30 phút và chỉ dùng một lần. Không chia sẻ mã với người khác.</p>
+  <p>Nếu đã yêu cầu trong trình duyệt này, bạn cũng có thể <a href="{{ .ConfirmationURL }}">mở liên kết đăng nhập</a>.</p>
+  <p>Nếu bạn không yêu cầu đăng nhập, hãy bỏ qua email này.</p>
+</body></html>

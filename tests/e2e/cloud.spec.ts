@@ -1,5 +1,41 @@
 import { test, expect } from '@playwright/test';
 
+test('email code signs in inside the installed-app flow and reports invalid codes', async ({ page }) => {
+  test.skip(process.env.E2E_CLOUD !== '1', 'Requires a build with cloud configuration');
+  const user = { id: '00000000-0000-0000-0000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'otp@example.invalid', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
+  const expires = Math.floor(Date.now() / 1000) + 7200;
+  const token = [Buffer.from('{"alg":"HS256","typ":"JWT"}').toString('base64url'), Buffer.from(JSON.stringify({ sub: user.id, exp: expires, role: 'authenticated', aud: 'authenticated' })).toString('base64url'), 'fixture'].join('.');
+  let requested = false;
+  await page.route('https://elxxihainhbpamvieahc.supabase.co/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/auth/v1/otp')) {
+      expect(route.request().postDataJSON().email).toBe(user.email); requested = true;
+      await route.fulfill({ json: {} }); return;
+    }
+    if (path.endsWith('/auth/v1/verify')) {
+      const body = route.request().postDataJSON(); expect(body.email).toBe(user.email); expect(body.type).toBe('email');
+      if (body.token !== '12345678') { await route.fulfill({ status: 403, json: { code: 'otp_expired', message: 'Invalid OTP' } }); return; }
+      await route.fulfill({ json: { access_token: token, refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 7200, expires_at: expires, user } }); return;
+    }
+    if (path.endsWith('/auth/v1/user')) { await route.fulfill({ json: user }); return; }
+    if (path.endsWith('/health_records') || path.endsWith('/health_notification_settings')) { await route.fulfill({ json: [] }); return; }
+    await route.fulfill({ status: 400, json: { message: 'Unexpected fixture request' } });
+  });
+  await page.goto('./#profile');
+  await page.getByLabel('Email của bạn').fill(user.email);
+  await page.getByRole('button', { name: 'Gửi email đăng nhập', exact: true }).click();
+  await expect(page.getByText('Đã gửi email đăng nhập. Mở liên kết trên cùng trình duyệt hoặc nhập mã được cấp ngay trong app.', { exact: true })).toBeVisible();
+  expect(requested).toBe(true);
+  await page.getByText('Đăng nhập bằng mã trong email', { exact: true }).click();
+  await page.getByLabel('Mã đăng nhập trong email').fill('00000000');
+  await page.getByRole('button', { name: 'Xác nhận mã và đăng nhập' }).click();
+  await expect(page.getByText(/Mã đăng nhập không hợp lệ hoặc đã hết hạn/)).toBeVisible();
+  await page.getByLabel('Mã đăng nhập trong email').fill('12345678');
+  await page.getByRole('button', { name: 'Xác nhận mã và đăng nhập' }).click();
+  await expect(page.getByText(user.email, { exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Đồng bộ khi app đang mở/ })).not.toBeChecked();
+});
+
 test('cloud synchronization persists after navigating away from profile and stops on a conflict', async ({ page }) => {
   test.skip(process.env.E2E_CLOUD !== '1', 'Requires a build with cloud configuration');
   const host = 'elxxihainhbpamvieahc.supabase.co';

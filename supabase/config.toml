@@ -12,6 +12,7 @@ enabled = true
 double_confirm_changes = true
 enable_confirmations = true
 otp_expiry = 1800
+otp_length = 8
 
 [functions.daily-digest]
 verify_jwt = false

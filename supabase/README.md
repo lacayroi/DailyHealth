@@ -2,7 +2,7 @@
 
 Project **DailyHealth** (`elxxihainhbpamvieahc`), Singapore `ap-southeast-1`, thuộc tổ chức DailyHealth mới trên gói miễn phí. [Dashboard](https://supabase.com/dashboard/project/elxxihainhbpamvieahc) · [App](https://lacayroi.github.io/DailyHealth/).
 
-Đã triển khai schema/RLS, Auth email PKCE, VAPID, `daily-digest`, `push-test`, Vault và lịch Cron mỗi phút. Đã kiểm tra trực tiếp Auth, phân quyền hai tài khoản, revision, endpoint push và các lượt Cron HTTP 200. Chưa kiểm chứng việc hiển thị thông báo trên điện thoại thật; thực hiện theo `TESTING.md`.
+Đã triển khai schema/RLS, Auth email PKCE (OTP sẵn sàng sau khi áp dụng Gmail SMTP), VAPID, `daily-digest`, `push-test`, Vault và lịch Cron mỗi phút. Đã kiểm tra trực tiếp Auth, phân quyền hai tài khoản, revision, endpoint push và các lượt Cron HTTP 200. Chưa kiểm chứng việc hiển thị thông báo trên điện thoại thật; thực hiện theo `TESTING.md`.
 
 ## Cấu hình email còn cần cho người dùng bên ngoài
 
@@ -16,10 +16,10 @@ Nguồn: [Supabase Auth SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
 1. Bật xác minh hai bước và tạo mật khẩu ứng dụng **DailyHealth** tại [Google App Passwords](https://myaccount.google.com/apppasswords). Dùng mật khẩu ứng dụng 16 ký tự, không dùng mật khẩu đăng nhập Google. [Hướng dẫn Google](https://support.google.com/accounts/answer/185833).
 2. Chạy `npm run setup:gmail -- --prepare` (giữ nguyên giá trị cũ nếu đã có). Điền trực tiếp hai dòng trong tệp riêng tư `.env.smtp.local`: `SMTP_GMAIL_ADDRESS=` và `SMTP_GMAIL_APP_PASSWORD=`. Không gửi giá trị trong chat.
-3. Chạy `npm run setup:gmail -- --check` để kiểm tra định dạng, sau đó `npm run setup:gmail` để áp dụng lên Supabase. Script dùng `smtp.gmail.com:587`, sender và username cùng địa chỉ Gmail, tên gửi DailyHealth, giới hạn Auth 30 email/giờ. Nó không gửi email.
-4. Yêu cầu một liên kết đăng nhập từ app để kiểm tra hộp thư và hoàn tất đăng nhập. Gmail có giới hạn gửi riêng; dùng dịch vụ email giao dịch khi mở rộng.
+3. Chạy `npm run setup:gmail -- --check` để kiểm tra định dạng, sau đó `npm run setup:gmail` để áp dụng lên Supabase. Script dùng `smtp.gmail.com:587`, sender và username cùng địa chỉ Gmail, tên gửi DailyHealth, giới hạn Auth 30 email/giờ. Sau khi SMTP được lưu, script mới áp dụng hai mẫu email chứa OTP 8 chữ số và liên kết, có hiệu lực 30 phút. Supabase miễn phí chặn đổi mẫu email khi còn dùng sender mặc định; không cần nâng gói. Nó không gửi email.
+4. Yêu cầu email đăng nhập từ app để kiểm tra hộp thư. Chọn **Đăng nhập bằng mã trong email**, nhập mã 8 chữ số ngay trong app đã cài để hoàn tất đăng nhập; hoặc mở liên kết trên cùng trình duyệt đã yêu cầu. Gmail có giới hạn gửi riêng; dùng dịch vụ email giao dịch khi mở rộng.
 
-Script chỉ thay đổi SMTP và giới hạn gửi email. Nó giữ tệp cấu hình tạm ở quyền 0600 rồi xóa; stdout của CLI được giữ kín. Chạy lại cấu hình Supabase chính không xóa SMTP vì các thuộc tính không khai báo được giữ nguyên trong CLI v3. [Supabase: Google SMTP](https://supabase.com/kb/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y).
+Script chỉ thay đổi SMTP, giới hạn gửi email và cấu hình OTP/mẫu email. Nó giữ tệp cấu hình tạm ở quyền 0600 rồi xóa; stdout của CLI được giữ kín. Chạy lại cấu hình Supabase chính không xóa SMTP vì các thuộc tính không khai báo được giữ nguyên trong CLI v3. [Supabase: Google SMTP](https://supabase.com/kb/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y).
 
 ## Chạy lại cấu hình
 
