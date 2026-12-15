@@ -10,6 +10,17 @@ SMTP mặc định của Supabase chỉ gửi cho địa chỉ thuộc nhóm qu�
 
 Nguồn: [Supabase Auth SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
+### Dùng Gmail cho bản thử
+
+Đã chuẩn bị `npm run setup:gmail` để cấu hình Gmail mà không đưa mật khẩu lên Git:
+
+1. Bật xác minh hai bước và tạo mật khẩu ứng dụng **DailyHealth** tại [Google App Passwords](https://myaccount.google.com/apppasswords). Dùng mật khẩu ứng dụng 16 ký tự, không dùng mật khẩu đăng nhập Google. [Hướng dẫn Google](https://support.google.com/accounts/answer/185833).
+2. Chạy `npm run setup:gmail -- --prepare` (giữ nguyên giá trị cũ nếu đã có). Điền trực tiếp hai dòng trong tệp riêng tư `.env.smtp.local`: `SMTP_GMAIL_ADDRESS=` và `SMTP_GMAIL_APP_PASSWORD=`. Không gửi giá trị trong chat.
+3. Chạy `npm run setup:gmail -- --check` để kiểm tra định dạng, sau đó `npm run setup:gmail` để áp dụng lên Supabase. Script dùng `smtp.gmail.com:587`, sender và username cùng địa chỉ Gmail, tên gửi DailyHealth, giới hạn Auth 30 email/giờ. Nó không gửi email.
+4. Yêu cầu một liên kết đăng nhập từ app để kiểm tra hộp thư và hoàn tất đăng nhập. Gmail có giới hạn gửi riêng; dùng dịch vụ email giao dịch khi mở rộng.
+
+Script chỉ thay đổi SMTP và giới hạn gửi email. Nó giữ tệp cấu hình tạm ở quyền 0600 rồi xóa; stdout của CLI được giữ kín. Chạy lại cấu hình Supabase chính không xóa SMTP vì các thuộc tính không khai báo được giữ nguyên trong CLI v3. [Supabase: Google SMTP](https://supabase.com/kb/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y).
+
 ## Chạy lại cấu hình
 
 Đăng nhập Supabase CLI và GitHub CLI trước. Script dùng cú pháp Supabase CLI v3. Các thao tác sau áp dụng trên project thật:

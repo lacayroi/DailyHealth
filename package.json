@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "setup:webpush": "node scripts/setup-webpush.mjs",
     "setup:supabase": "node scripts/configure-supabase.mjs",
-    "check:supabase": "node scripts/check-supabase.mjs"
+    "check:supabase": "node scripts/check-supabase.mjs",
+    "setup:gmail": "node scripts/setup-gmail.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
