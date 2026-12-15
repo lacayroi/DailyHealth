@@ -2,6 +2,8 @@
 
 PWA React/TypeScript tiếng Việt dành cho ghi nhận sức khỏe, lịch thuốc theo đơn, nhật ký cơn/dấu hiệu, giấc ngủ và thời tiết. Giao diện thích ứng điện thoại/máy tính, có ngoại tuyến và hướng dẫn cài lên màn hình chính.
 
+Bản thử nghiệm **v0.1.0-beta.1** · [Mở app](https://lacayroi.github.io/DailyHealth/) · [Các bản phát hành](https://github.com/lacayroi/DailyHealth/releases) · [Danh sách thử chức năng](./TESTING.md).
+
 ## Chạy
 
 Yêu cầu Node.js 22.12+ và npm. Thư mục chứa README này là gốc ứng dụng.
@@ -42,7 +44,7 @@ Kiểm thử logic: kỳ báo cáo, dữ liệu thiếu, thuốc tương lai/đ�
 
 ## Triển khai GitHub Pages
 
-Đẩy **nội dung của thư mục ứng dụng này** vào gốc repository GitHub, nhánh `main`. Workflow nằm ở `.github/workflows/pages.yml`. Nếu repo đang ở thư mục cha, chuyển workflow lên gốc repo và sửa working-directory/cache/artifact thành `app/` tương ứng.
+Repository: [`lacayroi/DailyHealth`](https://github.com/lacayroi/DailyHealth). Nội dung của thư mục ứng dụng này nằm ở gốc repository, nhánh `main`. Workflow nằm ở `.github/workflows/pages.yml` và kiểm thử cả trình duyệt trước khi triển khai. Nếu sử dụng một repo ở thư mục cha, chuyển workflow lên gốc repo và sửa working-directory/cache/artifact thành `app/` tương ứng.
 
 1. Vào Settings → Pages → Source: GitHub Actions.
 2. Workflow build/test và triển khai tự động. Đường dẫn mặc định là `/<tên-repo>/`.
