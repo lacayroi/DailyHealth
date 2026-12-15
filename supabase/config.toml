@@ -1,4 +1,20 @@
-project_id = "suc-khoe-moi-ngay"
+project_id = "DailyHealth"
+
+[auth]
+enabled = true
+site_url = "https://lacayroi.github.io/DailyHealth/"
+additional_redirect_urls = ["https://lacayroi.github.io/DailyHealth/", "http://localhost:5173/", "http://127.0.0.1:4173/DailyHealth/"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enabled = true
+double_confirm_changes = true
+enable_confirmations = true
+otp_expiry = 1800
 
 [functions.daily-digest]
+verify_jwt = false
+
+[functions.push-test]
 verify_jwt = false

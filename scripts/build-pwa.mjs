@@ -38,10 +38,10 @@ self.addEventListener('fetch', event => {
 });
 self.addEventListener('push', event => {
   let kind = 'daily';
-  try { const value = event.data.json().kind; if (['medication','daily','weekly','monthly','yearly','environment'].includes(value)) kind = value; } catch {}
+  try { const value = event.data.json().kind; if (['medication','daily','weekly','monthly','yearly','environment','test'].includes(value)) kind = value; } catch {}
   const report = ['weekly','monthly','yearly'].includes(kind);
   event.waitUntil(self.registration.showNotification('Sức Khỏe Mỗi Ngày', {
-    body: report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
+    body: kind === 'test' ? 'Thông báo thử đã đến thiết bị của bạn.' : report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
     icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', tag: 'health-reminder',
     data: { url: BASE + (report ? '#reports' : kind === 'medication' ? '#medications' : '#today') }
   }));

@@ -1,10 +1,32 @@
 # Thiết lập dịch vụ tài khoản và nhắc nền
 
-Chưa có dịch vụ nào được cấu hình hoặc khóa nào được đính kèm mã nguồn. Thực hiện trên dự án Supabase bạn quản lý, sau khi kiểm tra vị trí lưu dữ liệu và chính sách truy cập phù hợp.
+Project **DailyHealth** (`elxxihainhbpamvieahc`), Singapore `ap-southeast-1`, thuộc tổ chức DailyHealth mới trên gói miễn phí. [Dashboard](https://supabase.com/dashboard/project/elxxihainhbpamvieahc) · [App](https://lacayroi.github.io/DailyHealth/).
+
+Đã triển khai schema/RLS, Auth email PKCE, VAPID, `daily-digest`, `push-test`, Vault và lịch Cron mỗi phút. Đã kiểm tra trực tiếp Auth, phân quyền hai tài khoản, revision, endpoint push và các lượt Cron HTTP 200. Chưa kiểm chứng việc hiển thị thông báo trên điện thoại thật; thực hiện theo `TESTING.md`.
+
+## Cấu hình email còn cần cho người dùng bên ngoài
+
+SMTP mặc định của Supabase chỉ gửi cho địa chỉ thuộc nhóm quản trị, tối đa 2 email/giờ. Chủ project có thể thử bằng email tài khoản quản trị Supabase. Để người khác đăng nhập, vào **Authentication → Email → SMTP Settings**, bật custom SMTP và nhập host, port, user/password, sender đã xác minh với nhà cung cấp. Không gửi mật khẩu vào chat hoặc commit vào Git. Không tắt xác nhận email để vượt giới hạn này.
+
+Nguồn: [Supabase Auth SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+
+## Chạy lại cấu hình
+
+Đăng nhập Supabase CLI và GitHub CLI trước. Script dùng cú pháp Supabase CLI v3. Các thao tác sau áp dụng trên project thật:
+
+```bash
+npm run setup:webpush
+npm run setup:supabase -- --deploy --github
+npm run check:supabase
+```
+
+`setup:webpush` giữ nguyên cặp khóa đã tạo; lưu secrets vào `.env.webpush.local` với quyền 0600. `setup:supabase` cập nhật `.env.local` bằng khóa công khai, cập nhật Vault và lịch Cron; `--deploy` áp dụng schema, Auth, Edge secrets/functions; `--github` cập nhật ba Actions variables công khai. Có thể chọn project khác qua `DAILYHEALTH_PROJECT_REF`. Script không xuất khóa ra terminal. Không xóa tệp khóa để tạo lại khi đã có thiết bị đăng ký; đổi VAPID buộc các thiết bị đăng ký lại.
+
+`check:supabase` tạo hai tài khoản tổng hợp `@example.invalid` không gửi email, kiểm tra dịch vụ thật và xóa trong `finally`. Nó không gọi provider gửi push. Cần tài khoản CLI có quyền quản trị. Sao lưu secrets vào nơi quản lý mật khẩu tin cậy; `.env.webpush.local` và `.env.deploy.local` không nằm trong Git hoặc ZIP phát hành.
 
 ## 1. Cơ sở dữ liệu
 
-Liên kết Supabase CLI với dự án, chạy `supabase db push`, hoặc chạy migration `migrations/202612150001_health.sql` trong SQL Editor. Bật email sign-in và đặt Site URL/Redirect URLs đúng origin + base path của PWA. Đăng nhập dùng PKCE: mở email trên cùng trình duyệt đã yêu cầu.
+Với Supabase CLI v3, chạy `supabase db push --remote=elxxihainhbpamvieahc --yes`, hoặc chạy migration `migrations/202612150001_health.sql` trong SQL Editor. Bật email sign-in và đặt Site URL/Redirect URLs đúng origin + base path của PWA. Đăng nhập dùng PKCE: mở email trên cùng trình duyệt đã yêu cầu.
 
 Các bảng đều bật RLS. Chỉ người dùng đăng nhập được đọc/sửa hồ sơ và subscription của mình. Bảng job và hàm claim chỉ server service_role sử dụng. Dùng `save_health_record` để ghi có kiểm tra revision; không tự sửa trực tiếp bảng từ các client khác. Giới hạn bản sao tài khoản 1 MB.
 
@@ -18,14 +40,15 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<publishable hoặc anon key>
 VITE_VAPID_PUBLIC_KEY=<public key>
 ```
 
-Tạo cặp VAPID bằng công cụ Web Push tin cậy (ví dụ `npx web-push generate-vapid-keys`) và cất private key vào Supabase Edge Function secrets. Không commit kết quả, không gửi khóa bí mật vào chat, không đặt service_role hoặc private key trong biến bắt đầu bằng `VITE_`.
+Chạy `npm run setup:webpush` để tạo cặp VAPID P-256 và dùng script cấu hình để cất private key vào Supabase Edge Function secrets. Không commit kết quả, không gửi khóa bí mật vào chat, không đặt service_role hoặc private key trong biến bắt đầu bằng `VITE_`.
 
 Các secrets cho Edge Function:
 
 ```text
 VAPID_PUBLIC_KEY=<public key giống frontend>
 VAPID_PRIVATE_KEY=<private key>
-VAPID_SUBJECT=mailto:<email quản trị dịch vụ>
+VAPID_SUBJECT=https://lacayroi.github.io/DailyHealth/
+APP_ORIGINS=https://lacayroi.github.io
 CRON_SECRET=<chuỗi ngẫu nhiên dài, riêng cho Cron>
 ```
 
@@ -34,12 +57,12 @@ CRON_SECRET=<chuỗi ngẫu nhiên dài, riêng cho Cron>
 ## 3. Triển khai hàm và Cron
 
 ```bash
-supabase functions deploy daily-digest
+npm exec --yes --package=supabase -- supabase functions deploy daily-digest push-test --remote=elxxihainhbpamvieahc --use-api --yes
 ```
 
-`verify_jwt=false` chỉ áp dụng cho endpoint Cron này; hàm tự bắt buộc `Authorization: Bearer <CRON_SECRET>` và từ chối yêu cầu không hợp lệ. Không dùng CRON_SECRET trong frontend.
+`daily-digest` tự bắt buộc `Authorization: Bearer <CRON_SECRET>`. `push-test` xác thực JWT bằng `auth.getUser()`, kiểm tra origin, quyền nhắc và endpoint thuộc tài khoản, giới hạn một lượt được chấp nhận mỗi phút/thiết bị. Cả hai dùng `verify_jwt=false` ở gateway để hỗ trợ JWT mới; xác thực diễn ra trong hàm. Không dùng CRON_SECRET trong frontend.
 
-Bật `pg_cron` và `pg_net` trong Dashboard. Cất **URL đầy đủ** `https://<project>.supabase.co/functions/v1/daily-digest` vào Vault với tên `health_dispatch_url`, cất CRON_SECRET cùng giá trị đã thiết lập ở Edge Function vào Vault với tên `health_cron_secret`. Tạo job:
+Script đã bật `pg_cron`, `pg_net` và tạo job bên dưới. Nếu cấu hình thủ công, bật hai extension trong Dashboard. Cất **URL đầy đủ** `https://<project>.supabase.co/functions/v1/daily-digest` vào Vault với tên `health_dispatch_url`, cất CRON_SECRET cùng giá trị đã thiết lập ở Edge Function vào Vault với tên `health_cron_secret`. Tạo job:
 
 ```sql
 select cron.schedule(
@@ -65,7 +88,7 @@ Tài liệu chính thức: [Scheduling Edge Functions](https://supabase.com/docs
 1. Cài PWA, đăng nhập, nhập hồ sơ thử nghiệm không có dữ liệu y tế thật.
 2. Vào Hồ sơ → Tài khoản & sao lưu. Nếu có bản trên đám mây, chọn đúng bản trước khi bật đồng bộ.
 3. Bật đồng bộ, chờ báo thành công, rồi bật nhắc nền và quyền thông báo.
-4. Đặt một giờ thuốc thử sắp tới. Đóng app, kiểm tra nhận thông báo trên Android và iPhone thật. iPhone cần app trên Home Screen, iOS 16.4+.
+4. Bấm **Gửi thông báo thử** và kiểm tra vùng thông báo trên điện thoại. Đặt một giờ thuốc thử sắp tới. Đóng app, kiểm tra nhận thông báo trên Android và iPhone thật. iPhone cần app trên Home Screen, iOS 16.4+.
 5. Kiểm tra tắt nhắc, token hết hạn, thiếu mạng, timezone, liều đã xác nhận, hai thiết bị và xung đột revision.
 6. Kiểm tra RLS bằng hai tài khoản độc lập: A không đọc/sửa state, settings hoặc push endpoint của B; anon không đọc được bất kỳ hồ sơ nào. Job/RPC claim không gọi được từ khóa publishable.
 

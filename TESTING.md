@@ -1,6 +1,6 @@
-# Thử chức năng v0.1.0-beta.1
+# Thử chức năng v0.1.0-beta.2
 
-Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên Android hoặc Safari trên iPhone. Giao diện được công khai; hồ sơ trong bản beta lưu trên trình duyệt của từng người, không lưu vào repository. Bắt đầu với dữ liệu giả để thử; có thể chọn **Xem bản minh họa** ở cuối trang.
+Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên Android hoặc Safari trên iPhone. Giao diện được công khai; hồ sơ mặc định lưu trên trình duyệt; chỉ đưa lên Supabase khi bạn đăng nhập và bật đồng bộ. Không lưu hồ sơ vào repository. Bắt đầu với dữ liệu giả để thử; có thể chọn **Xem bản minh họa** ở cuối trang.
 
 ## Danh sách kiểm tra trên điện thoại thật
 
@@ -21,9 +21,16 @@ Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên 
 
 Không dùng lịch giả để quyết định uống thuốc thật. Xóa dữ liệu thử sau khi kiểm tra. Khi thử ngoại tuyến, chờ trang tải hoàn tất lần đầu để service worker lưu tài nguyên.
 
-## Phần chưa bật trong bản beta mặc định
+## Tài khoản và nhắc nền đã cấu hình
 
-- Đăng nhập, đồng bộ nhiều thiết bị và gửi thông báo khi đóng app cần cấu hình Supabase, VAPID và Cron theo [`supabase/README.md`](./supabase/README.md).
+1. Vào **Hồ sơ → Tài khoản & sao lưu**, nhập email quản trị Supabase, mở liên kết trên cùng trình duyệt đã yêu cầu. Máy chủ email mặc định giới hạn 2 email/giờ và chỉ gửi cho nhóm quản trị; cần custom SMTP để thử với email khác.
+2. Bật **Đồng bộ khi app đang mở**, chờ “Đã đồng bộ với tài khoản”. Chuyển sang Lịch thuốc, sửa lịch thử rồi về Hồ sơ: đồng bộ vẫn hoạt động.
+3. Chọn loại nhắc và giờ bản tin, bấm **Bật nhắc nền**, cấp quyền thông báo. iPhone cần cài lên Home Screen và mở app đã cài để thao tác.
+4. Bấm **Gửi thông báo thử**. Dịch vụ nhận yêu cầu chưa đồng nghĩa máy đã hiển thị; kiểm tra vùng thông báo của điện thoại. Giới hạn một lần được chấp nhận mỗi phút trên mỗi thiết bị.
+5. Đặt lịch thuốc giả sắp tới, chờ đồng bộ, đóng app rồi chờ thông báo. Kiểm tra thêm khi màn hình khóa, chế độ tập trung, mất mạng và khi tắt nhắc.
+6. Tổng kết tuần/tháng/năm gửi vào thứ Hai/ngày 1/01-01, theo múi giờ và giờ bản tin đã chọn. Xem chi tiết cấu hình ở [`supabase/README.md`](./supabase/README.md).
+
+## Giới hạn kiểm thử
 - Chưa tích hợp thiết bị đeo, phát hiện cơn, dự báo cơn, tự gọi cấp cứu hoặc tự nhắn người thân.
 - Kiểm thử tự động mô phỏng màn hình điện thoại bằng Chromium; cần hoàn thành bảng trên trên Safari/iPhone và Android thật trước khi dùng rộng rãi.
 
@@ -34,9 +41,9 @@ npm ci
 npm test
 VITE_BASE_PATH=/DailyHealth/ npm run build
 npx playwright install chromium
-VITE_BASE_PATH=/DailyHealth/ npm run test:e2e
+VITE_BASE_PATH=/DailyHealth/ E2E_CLOUD=1 npm run test:e2e
 ```
 
-CI chạy 18 kiểm thử logic/PostgreSQL cục bộ và 8 kiểm thử trình duyệt. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
+CI chạy 24 kiểm thử logic/PostgreSQL cục bộ và 10 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
 
 Nếu gặp lỗi, tạo [issue](https://github.com/lacayroi/DailyHealth/issues/new) kèm dòng máy, phiên bản hệ điều hành/trình duyệt, bước tái hiện và kết quả mong đợi. Che tên thuốc, thông tin cá nhân và nhật ký sức khỏe trước khi đính kèm ảnh hoặc tệp.

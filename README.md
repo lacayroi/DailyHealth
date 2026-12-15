@@ -2,7 +2,7 @@
 
 PWA React/TypeScript tiếng Việt dành cho ghi nhận sức khỏe, lịch thuốc theo đơn, nhật ký cơn/dấu hiệu, giấc ngủ và thời tiết. Giao diện thích ứng điện thoại/máy tính, có ngoại tuyến và hướng dẫn cài lên màn hình chính.
 
-Bản thử nghiệm **v0.1.0-beta.1** · [Mở app](https://lacayroi.github.io/DailyHealth/) · [Các bản phát hành](https://github.com/lacayroi/DailyHealth/releases) · [Danh sách thử chức năng](./TESTING.md).
+Bản thử nghiệm **v0.1.0-beta.2** · [Mở app](https://lacayroi.github.io/DailyHealth/) · [Các bản phát hành](https://github.com/lacayroi/DailyHealth/releases) · [Danh sách thử chức năng](./TESTING.md).
 
 ## Chạy
 
@@ -55,7 +55,9 @@ Lưu ý GitHub Pages có thể công khai giao diện dù repository riêng tư 
 
 ## Supabase và thông báo nền (tùy chọn)
 
-Xem [`supabase/README.md`](./supabase/README.md). Có sẵn migration RLS, RPC kiểm tra phiên bản để tránh ghi đè từ thiết bị cũ, Edge Function Cron, đăng ký push có đồng ý và bộ kiểm thử lịch nhắc. Đây là mã triển khai; chưa có dự án Supabase hoặc khóa dịch vụ được tạo sẵn.
+Xem [`supabase/README.md`](./supabase/README.md). Đã cấu hình project DailyHealth tại Singapore, schema có RLS, Auth PKCE, Edge Functions `daily-digest` / `push-test`, VAPID và Cron hằng phút dùng Vault. GitHub Actions có các biến công khai để build bản thật. Khóa bí mật được giữ ngoài Git. Có nút **Gửi thông báo thử** sau khi đăng ký thiết bị.
+
+Email mặc định của Supabase chỉ cho phép địa chỉ thuộc nhóm quản trị, tối đa 2 email/giờ. Dùng email quản trị Supabase để thử; cần custom SMTP trước khi cho người dùng khác đăng nhập. Xem [giới hạn email chính thức](https://supabase.com/docs/guides/auth/auth-smtp).
 
 Giao diện nhắc nền không được quảng cáo là đã hoạt động khi thiếu cấu hình. Đăng ký với trình duyệt chỉ xác nhận subscription được lưu; để nhận được nhắc nền cần triển khai Edge Function và Cron thành công. Không đảm bảo giờ phát trên máy chính xác tuyệt đối; luôn có báo thức dự phòng cho thuốc quan trọng.
 
@@ -63,7 +65,7 @@ Giao diện nhắc nền không được quảng cáo là đã hoạt động kh
 
 - Nội dung chuyên môn cần bác sĩ rà soát cho nhóm người dùng cụ thể; hiện chỉ dựa trên nguồn y tế được liên kết trong app. Không cá nhân hóa điều trị.
 - Bản tin hiện dùng quy tắc đơn giản, không dùng mô hình dự báo hay LLM.
-- Dữ liệu sức khỏe thật phải có quy trình quyền truy cập, khôi phục, lưu giữ/xóa, sao lưu máy chủ và kiểm thử phân quyền trên Supabase thực trước phát hành rộng.
+- Đã kiểm tra phân quyền trên Supabase thật bằng hai tài khoản tạm. Trước phát hành rộng cần hoàn thiện quy trình quyền truy cập, khôi phục, lưu giữ/xóa và sao lưu máy chủ cho dữ liệu sức khỏe thật.
 - Đồng bộ trong phiên đang mở; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
 - Khi đổi múi giờ điện thoại, rà soát giờ thuốc với đội ngũ điều trị và lưu lại hồ sơ trước khi bật lại nhắc nền. Không tự chuyển đổi phác đồ khi đi xa.
 - Không tích hợp đồng hồ, không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
