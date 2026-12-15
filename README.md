@@ -1,0 +1,79 @@
+# Sức Khỏe Mỗi Ngày
+
+PWA React/TypeScript tiếng Việt dành cho ghi nhận sức khỏe, lịch thuốc theo đơn, nhật ký cơn/dấu hiệu, giấc ngủ và thời tiết. Giao diện thích ứng điện thoại/máy tính, có ngoại tuyến và hướng dẫn cài lên màn hình chính.
+
+## Chạy
+
+Yêu cầu Node.js 22.12+ và npm. Thư mục chứa README này là gốc ứng dụng.
+
+```bash
+npm ci
+npm run dev
+```
+
+`npm run build` tạo `dist/`, bao gồm manifest, icon và service worker được sinh từ toàn bộ tài nguyên đã build. `npm run preview` mở bản production cục bộ. Ngoại tuyến/service worker được kiểm tra trên bản production, không phải dev server.
+
+## Chức năng đã triển khai
+
+- Hồ sơ cá nhân, mục tiêu ngủ, lịch tái khám, liên hệ và kế hoạch xử trí do người dùng nhập.
+- Tạo nhiều lịch thuốc, xác nhận đã uống/bỏ liều, sửa xác nhận, dừng lịch và giữ lịch sử. Không cho xác nhận liều chưa đến giờ. Báo cáo chỉ tính các liều đã đến giờ.
+- Nhật ký theo ngày, giấc ngủ có trạng thái chưa rõ, tâm trạng, căng thẳng, vận động; ghi cơn/dấu hiệu kèm thời điểm, thời lượng và bối cảnh.
+- Báo cáo 7/30/90/365 ngày, mức đầy đủ nhật ký, tỷ lệ liều đã xác nhận, CSV và in/lưu PDF qua trình duyệt. Cơn/dấu hiệu là số lần được nhập, không phải số cơn được thiết bị tự phát hiện.
+- Thời tiết thực từ Open-Meteo và US AQI từ CAMS qua Open-Meteo theo thành phố hoặc tọa độ làm tròn, hiển thị nguồn và thời điểm tải. Lỗi thời tiết không trở thành số 0 hay thông tin an toàn giả.
+- Kế hoạch hôm nay từ mục tiêu ngủ và lịch thuốc; thư viện hướng dẫn có nguồn. Không dự đoán cơn, chẩn đoán hoặc đổi liều.
+- Dữ liệu mẫu tách khỏi hồ sơ thật, JSON sao lưu/khôi phục có kiểm tra cấu trúc, xóa cục bộ có xác nhận.
+- Offline app shell, icon, phông tiếng Việt tự lưu trữ, hướng dẫn sơ cứu và nhật ký. Không cache API, hồ sơ đám mây, token hay thời tiết qua service worker.
+- Nhắc trong phiên đang mở nếu được cấp quyền; tài khoản, đồng bộ có kiểm tra phiên bản và đăng ký Web Push chỉ xuất hiện khi được cấu hình.
+
+Không có cấu hình Supabase, app hoạt động cục bộ, không có đăng nhập hoặc gửi nhắc nền. Dữ liệu trong localStorage không được mã hóa bằng mật khẩu; mất dữ liệu trình duyệt có thể làm mất hồ sơ. Không dùng app như thiết bị theo dõi hay hệ thống cấp cứu.
+
+## Kiểm tra
+
+```bash
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Kiểm thử logic: kỳ báo cáo, dữ liệu thiếu, thuốc tương lai/đã bỏ/chưa xác nhận, lịch sử khi dừng lịch, khung giờ nhắc theo múi giờ, và chặn endpoint Web Push tùy ý. Kiểm thử trình duyệt: lưu/đọc lại hồ sơ, thuốc, nhật ký, xuất dữ liệu, thời tiết thành công/lỗi và tải lại ngoại tuyến trên hai kích thước màn hình.
+
+Để dùng Chromium có sẵn đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chrome`. Cấu hình điện thoại mô phỏng bằng Chromium, chưa thay thế kiểm tra Safari/iPhone và máy Android thật.
+
+## Triển khai GitHub Pages
+
+Đẩy **nội dung của thư mục ứng dụng này** vào gốc repository GitHub, nhánh `main`. Workflow nằm ở `.github/workflows/pages.yml`. Nếu repo đang ở thư mục cha, chuyển workflow lên gốc repo và sửa working-directory/cache/artifact thành `app/` tương ứng.
+
+1. Vào Settings → Pages → Source: GitHub Actions.
+2. Workflow build/test và triển khai tự động. Đường dẫn mặc định là `/<tên-repo>/`.
+3. Nếu dùng tên miền riêng hoặc repo `<owner>.github.io`, đặt repository variable `VITE_BASE_PATH=/`.
+4. Các biến Supabase/VAPID công khai tùy chọn đặt trong Actions variables, không đưa khóa bí mật vào các biến `VITE_*`.
+
+Lưu ý GitHub Pages có thể công khai giao diện dù repository riêng tư tùy gói/cấu hình. Dữ liệu sức khỏe không được commit. Chỉ source code và cấu hình không bí mật nằm trong Git.
+
+## Supabase và thông báo nền (tùy chọn)
+
+Xem [`supabase/README.md`](./supabase/README.md). Có sẵn migration RLS, RPC kiểm tra phiên bản để tránh ghi đè từ thiết bị cũ, Edge Function Cron, đăng ký push có đồng ý và bộ kiểm thử lịch nhắc. Đây là mã triển khai; chưa có dự án Supabase hoặc khóa dịch vụ được tạo sẵn.
+
+Giao diện nhắc nền không được quảng cáo là đã hoạt động khi thiếu cấu hình. Đăng ký với trình duyệt chỉ xác nhận subscription được lưu; để nhận được nhắc nền cần triển khai Edge Function và Cron thành công. Không đảm bảo giờ phát trên máy chính xác tuyệt đối; luôn có báo thức dự phòng cho thuốc quan trọng.
+
+## Giới hạn cần giải quyết trước khi dùng rộng rãi
+
+- Nội dung chuyên môn cần bác sĩ rà soát cho nhóm người dùng cụ thể; hiện chỉ dựa trên nguồn y tế được liên kết trong app. Không cá nhân hóa điều trị.
+- Bản tin hiện dùng quy tắc đơn giản, không dùng mô hình dự báo hay LLM.
+- Dữ liệu sức khỏe thật phải có quy trình quyền truy cập, khôi phục, lưu giữ/xóa, sao lưu máy chủ và kiểm thử phân quyền trên Supabase thực trước phát hành rộng.
+- Đồng bộ trong phiên đang mở; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
+- Khi đổi múi giờ điện thoại, rà soát giờ thuốc với đội ngũ điều trị và lưu lại hồ sơ trước khi bật lại nhắc nền. Không tự chuyển đổi phác đồ khi đi xa.
+- Không tích hợp đồng hồ, không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
+- Worker nhắc nền hiện giới hạn 1.000 tài khoản bật nhắc mỗi lần chạy. Cần hàng đợi, chia tải và giám sát trước mở rộng.
+- Bản chạy thử Sites chỉ dành cho chủ sở hữu. Việc cài PWA/ngoại tuyến trên URL có lớp đăng nhập phụ thuộc phiên xác thực; kiểm thử phát hành trên tên miền dự định sử dụng.
+
+## Nguồn
+
+- [Epilepsy Foundation: Managing Triggers](https://www.epilepsy.com/manage/managing-triggers)
+- [Epilepsy Foundation: Fitness and Exercise](https://www.epilepsy.com/lifestyle/diet-exercise/fitness)
+- [Epilepsy Foundation: Seizure Diaries](https://www.epilepsy.com/manage/tracking/seizure-diaries)
+- [Epilepsy Action: Seizure triggers](https://www.epilepsy.org.uk/info/seizure-triggers)
+- [CDC: Seizure First Aid](https://www.cdc.gov/epilepsy/first-aid-for-seizures/)
+- [Open-Meteo](https://open-meteo.com/) / CAMS, theo CC BY 4.0. Free API dành cho thử nghiệm/phi thương mại theo điều kiện nhà cung cấp; chọn gói thương mại trước kinh doanh. Chỉ số không khí là dữ liệu mô hình theo khu vực, không phải đo tại vị trí người dùng.
+- Be Vietnam Pro từ Fontsource, SIL Open Font License, bản giấy phép trong `public/fonts/OFL.txt`.

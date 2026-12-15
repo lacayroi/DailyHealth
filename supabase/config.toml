@@ -1,0 +1,4 @@
+project_id = "suc-khoe-moi-ngay"
+
+[functions.daily-digest]
+verify_jwt = false

@@ -1,0 +1,60 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+const base = process.env.VITE_BASE_PATH || '/';
+if (!base.startsWith('/') || !base.endsWith('/')) throw new Error('VITE_BASE_PATH must start and end with /.');
+const manifest = {
+  id: base, name: 'Sức Khỏe Mỗi Ngày', short_name: 'Sức Khỏe', lang: 'vi',
+  description: 'Lịch thuốc, nhật ký sức khỏe và thời tiết. Chăm sóc từ những điều nhỏ.',
+  start_url: `${base}#today`, scope: base, display: 'standalone', orientation: 'any',
+  theme_color: '#17634e', background_color: '#f7f9f8',
+  icons: [192, 512].map(size => ({ src: `icons/icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })),
+  shortcuts: [{ name: 'Ghi nhận sức khỏe', url: `${base}#journal`, icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] }],
+};
+await writeFile('dist/manifest.webmanifest', JSON.stringify(manifest, null, 2));
+async function files(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  return (await Promise.all(entries.map(e => e.isDirectory() ? files(`${dir}/${e.name}`) : `${dir}/${e.name}`))).flat();
+}
+const paths = (await files('dist')).filter(p => !p.endsWith('/sw.js'));
+const hash = createHash('sha256');
+for (const path of paths) hash.update(await readFile(path));
+const cache = `suckhoe-${hash.digest('hex').slice(0, 12)}`;
+const assets = [base, ...paths.map(p => `${base}${p.slice(5)}`)];
+const worker = `
+const CACHE = ${JSON.stringify(cache)}, BASE = ${JSON.stringify(base)}, ASSETS = ${JSON.stringify(assets)};
+self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('suckhoe-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', event => {
+  const request = event.request, url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).then(response => { if (response.ok && !response.redirected) { const copy = response.clone(); event.waitUntil(caches.open(CACHE).then(cache => cache.put(BASE + 'index.html', copy))); } return response; }).catch(() => caches.match(BASE + 'index.html')));
+    return;
+  }
+  if (!ASSETS.includes(url.pathname)) return;
+  // Static assets are identical across Origin/encoding variants. Dev previews may
+  // add Vary: Origin, so use the precached response for module requests as well.
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(url.pathname, { ignoreVary: true })).then(cached => cached || fetch(request)));
+});
+self.addEventListener('push', event => {
+  let kind = 'daily';
+  try { const value = event.data.json().kind; if (['medication','daily','weekly','monthly','yearly','environment'].includes(value)) kind = value; } catch {}
+  const report = ['weekly','monthly','yearly'].includes(kind);
+  event.waitUntil(self.registration.showNotification('Sức Khỏe Mỗi Ngày', {
+    body: report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
+    icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', tag: 'health-reminder',
+    data: { url: BASE + (report ? '#reports' : kind === 'medication' ? '#medications' : '#today') }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const requested = event.notification.data?.url;
+  const target = [BASE + '#today', BASE + '#reports', BASE + '#medications'].includes(requested) ? requested : BASE + '#today';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+    const client = clients.find(c => new URL(c.url).origin === self.location.origin && new URL(c.url).pathname.startsWith(BASE));
+    return client ? client.navigate(target).then(() => client.focus()) : self.clients.openWindow(target);
+  }));
+});
+`;
+await writeFile('dist/sw.js', worker);
+console.log(`PWA: ${paths.length} assets, scope ${base}, cache ${cache}`);
