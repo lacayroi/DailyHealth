@@ -55,9 +55,9 @@ Lưu ý GitHub Pages có thể công khai giao diện dù repository riêng tư 
 
 ## Supabase và thông báo nền (tùy chọn)
 
-Xem [`supabase/README.md`](./supabase/README.md). Đã cấu hình project DailyHealth tại Singapore, schema có RLS, Auth PKCE, Edge Functions `daily-digest` / `push-test`, VAPID và Cron hằng phút dùng Vault. GitHub Actions có các biến công khai để build bản thật. Khóa bí mật được giữ ngoài Git. Có nút **Gửi thông báo thử** sau khi đăng ký thiết bị. Đã chuẩn bị đăng nhập bằng mã OTP trong app đã cài; mẫu email chứa mã sẽ áp dụng cùng Gmail SMTP.
+Xem [`supabase/README.md`](./supabase/README.md). Đã cấu hình project DailyHealth tại Singapore, schema có RLS, Auth PKCE, Edge Functions `daily-digest` / `push-test`, VAPID và Cron hằng phút dùng Vault. GitHub Actions có các biến công khai để build bản thật. Khóa bí mật được giữ ngoài Git. Có nút **Gửi thông báo thử** sau khi đăng ký thiết bị. Đã bật Gmail SMTP và hai mẫu email chứa mã OTP 8 chữ số để đăng nhập ngay trong app đã cài.
 
-Email mặc định của Supabase chỉ cho phép địa chỉ thuộc nhóm quản trị, tối đa 2 email/giờ. Dùng email quản trị Supabase để thử; cần custom SMTP trước khi cho người dùng khác đăng nhập. Xem [giới hạn email chính thức](https://supabase.com/docs/guides/auth/auth-smtp).
+Gmail SMTP đã cấu hình ngày 15/12/2026, tên gửi DailyHealth, giới hạn Auth 30 email/giờ; mã OTP có hiệu lực 30 phút. Đã xác thực SMTP qua STARTTLS và kiểm tra Auth/OTP trên dịch vụ thật bằng tài khoản tạm, không gửi email. Kiểm tra nhận email bằng nút **Gửi email đăng nhập** trong app. Xem [tài liệu SMTP chính thức](https://supabase.com/docs/guides/auth/auth-smtp).
 
 Giao diện nhắc nền không được quảng cáo là đã hoạt động khi thiếu cấu hình. Đăng ký với trình duyệt chỉ xác nhận subscription được lưu; để nhận được nhắc nền cần triển khai Edge Function và Cron thành công. Không đảm bảo giờ phát trên máy chính xác tuyệt đối; luôn có báo thức dự phòng cho thuốc quan trọng.
 

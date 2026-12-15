@@ -23,7 +23,7 @@ Không dùng lịch giả để quyết định uống thuốc thật. Xóa dữ
 
 ## Tài khoản và nhắc nền đã cấu hình
 
-1. Vào **Hồ sơ → Tài khoản & sao lưu**, nhập email quản trị Supabase, mở liên kết trên cùng trình duyệt đã yêu cầu. Khi Gmail SMTP và mẫu email riêng đã được áp dụng, có thể chọn **Đăng nhập bằng mã trong email** và nhập mã 8 chữ số ngay trong app đã cài. Máy chủ email mặc định giới hạn 2 email/giờ và chỉ gửi cho nhóm quản trị; cần custom SMTP để thử với email khác.
+1. Gmail SMTP và mẫu email OTP đã được áp dụng. Vào **Hồ sơ → Tài khoản & sao lưu**, nhập email muốn đăng nhập, bấm **Gửi email đăng nhập**. Kiểm tra hộp thư và Spam, chọn **Đăng nhập bằng mã trong email**, nhập mã 8 chữ số ngay trong app đã cài và xác nhận. Mã có hiệu lực 30 phút; Auth giới hạn 30 email/giờ. Nếu dùng liên kết, mở trên cùng trình duyệt đã yêu cầu.
 2. Bật **Đồng bộ khi app đang mở**, chờ “Đã đồng bộ với tài khoản”. Chuyển sang Lịch thuốc, sửa lịch thử rồi về Hồ sơ: đồng bộ vẫn hoạt động.
 3. Chọn loại nhắc và giờ bản tin, bấm **Bật nhắc nền**, cấp quyền thông báo. iPhone cần cài lên Home Screen và mở app đã cài để thao tác.
 4. Bấm **Gửi thông báo thử**. Dịch vụ nhận yêu cầu chưa đồng nghĩa máy đã hiển thị; kiểm tra vùng thông báo của điện thoại. Giới hạn một lần được chấp nhận mỗi phút trên mỗi thiết bị.
@@ -31,6 +31,7 @@ Không dùng lịch giả để quyết định uống thuốc thật. Xóa dữ
 6. Tổng kết tuần/tháng/năm gửi vào thứ Hai/ngày 1/01-01, theo múi giờ và giờ bản tin đã chọn. Xem chi tiết cấu hình ở [`supabase/README.md`](./supabase/README.md).
 
 ## Giới hạn kiểm thử
+
 - Chưa tích hợp thiết bị đeo, phát hiện cơn, dự báo cơn, tự gọi cấp cứu hoặc tự nhắn người thân.
 - Kiểm thử tự động mô phỏng màn hình điện thoại bằng Chromium; cần hoàn thành bảng trên trên Safari/iPhone và Android thật trước khi dùng rộng rãi.
 

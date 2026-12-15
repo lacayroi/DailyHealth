@@ -2,11 +2,15 @@
 
 Project **DailyHealth** (`elxxihainhbpamvieahc`), Singapore `ap-southeast-1`, thuộc tổ chức DailyHealth mới trên gói miễn phí. [Dashboard](https://supabase.com/dashboard/project/elxxihainhbpamvieahc) · [App](https://lacayroi.github.io/DailyHealth/).
 
-Đã triển khai schema/RLS, Auth email PKCE (OTP sẵn sàng sau khi áp dụng Gmail SMTP), VAPID, `daily-digest`, `push-test`, Vault và lịch Cron mỗi phút. Đã kiểm tra trực tiếp Auth, phân quyền hai tài khoản, revision, endpoint push và các lượt Cron HTTP 200. Chưa kiểm chứng việc hiển thị thông báo trên điện thoại thật; thực hiện theo `TESTING.md`.
+Đã triển khai schema/RLS, Auth email PKCE/OTP, Gmail SMTP và mẫu email 8 chữ số, VAPID, `daily-digest`, `push-test`, Vault và lịch Cron mỗi phút. Đã kiểm tra trực tiếp Auth, phân quyền hai tài khoản, revision, endpoint push và các lượt Cron HTTP 200. Chưa kiểm chứng việc hiển thị thông báo trên điện thoại thật; thực hiện theo `TESTING.md`.
 
-## Cấu hình email còn cần cho người dùng bên ngoài
+## Cấu hình email đã áp dụng
 
-SMTP mặc định của Supabase chỉ gửi cho địa chỉ thuộc nhóm quản trị, tối đa 2 email/giờ. Chủ project có thể thử bằng email tài khoản quản trị Supabase. Để người khác đăng nhập, vào **Authentication → Email → SMTP Settings**, bật custom SMTP và nhập host, port, user/password, sender đã xác minh với nhà cung cấp. Không gửi mật khẩu vào chat hoặc commit vào Git. Không tắt xác nhận email để vượt giới hạn này.
+Đã áp dụng Gmail SMTP ngày **15/12/2026**, host `smtp.gmail.com`, port `587` (STARTTLS), tên gửi DailyHealth. Auth giới hạn 30 email/giờ; cả mẫu xác nhận tài khoản mới và đăng nhập đều có OTP 8 chữ số, hết hạn sau 30 phút. Xác nhận email vẫn bật.
+
+Đã kiểm tra đăng nhập SMTP qua TLS và chạy kiểm tra Auth/OTP, RLS, revision, push authorization và Cron trên Supabase thật bằng tài khoản tạm, sau đó xóa tài khoản. Không gửi email/push trong quá trình kiểm tra. Để kiểm tra việc nhận thư, dùng **Gửi email đăng nhập** trong app.
+
+Mật khẩu ứng dụng nằm trong `.env.smtp.local` riêng tư (0600), được loại khỏi Git; không gửi mật khẩu vào chat. Dùng script bên dưới nếu cần đổi tài khoản gửi.
 
 Nguồn: [Supabase Auth SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
