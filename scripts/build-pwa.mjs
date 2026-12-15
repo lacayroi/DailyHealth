@@ -6,7 +6,7 @@ const manifest = {
   id: base, name: 'Sức Khỏe Mỗi Ngày', short_name: 'Sức Khỏe', lang: 'vi',
   description: 'Lịch thuốc, nhật ký sức khỏe và thời tiết. Chăm sóc từ những điều nhỏ.',
   start_url: `${base}#today`, scope: base, display: 'standalone', orientation: 'any',
-  theme_color: '#17634e', background_color: '#f7f9f8',
+  theme_color: '#356c5d', background_color: '#f6f8f5',
   icons: [192, 512].map(size => ({ src: `icons/icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any' })),
   shortcuts: [{ name: 'Ghi nhận sức khỏe', url: `${base}#journal`, icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] }],
 };

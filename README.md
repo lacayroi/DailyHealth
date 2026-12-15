@@ -2,7 +2,15 @@
 
 PWA React/TypeScript tiếng Việt dành cho ghi nhận sức khỏe, lịch thuốc theo đơn, nhật ký cơn/dấu hiệu, giấc ngủ và thời tiết. Giao diện thích ứng điện thoại/máy tính, có ngoại tuyến và hướng dẫn cài lên màn hình chính.
 
-Bản thử nghiệm **v0.1.0-beta.2** · [Mở app](https://lacayroi.github.io/DailyHealth/) · [Các bản phát hành](https://github.com/lacayroi/DailyHealth/releases) · [Danh sách thử chức năng](./TESTING.md).
+Bản thử nghiệm **v0.1.0-beta.3** · [Mở app](https://lacayroi.github.io/DailyHealth/) · [Các bản phát hành](https://github.com/lacayroi/DailyHealth/releases) · [Danh sách thử chức năng](./TESTING.md).
+
+## Giao diện nhẹ và gọn
+
+Bản beta.3 dùng xanh sage, trắng ấm, lavender và peach làm nền nhấn; chữ chính giữ sắc đậm để đọc rõ. Trang Hôm nay ưu tiên ghi nhận nhanh và lịch thuốc trước số liệu, thời tiết và hướng dẫn. Nút hỗ trợ nằm trên thanh đầu trang ở điện thoại để không che nội dung. Các nút thao tác chính cao ít nhất 44 px; cuộn trang tôn trọng cài đặt giảm chuyển động.
+
+Đã tham khảo cách xem thông tin hằng ngày của [Apple Health](https://www.apple.com/health/), ghi nhận nhanh của [Bearable](https://bearable.app/) và luồng lịch thuốc của [Medisafe](https://medisafe.com/solutions/for-patients). Đây là lựa chọn thiết kế riêng của DailyHealth, dựa trên các trang giới thiệu chính thức; không sao chép hình ảnh hoặc bổ sung khả năng y khoa của các app đó.
+
+[Ảnh điện thoại](./docs/screenshots/today-mobile.png) · [Ảnh máy tính với dữ liệu minh họa](./docs/screenshots/today-desktop.png). Đã rà soát 5 tab ở chiều rộng 320/360/390/768/1024/1440 px. Bộ tài nguyên ngoại tuyến giảm từ 32 xuống 20 tệp nhờ chỉ giữ WOFF2, vẫn đủ các bộ ký tự và độ đậm của phông tiếng Việt. Ảnh là hồ sơ trống hoặc dữ liệu minh họa, không chứa thông tin sức khỏe thật.
 
 ## Chạy
 

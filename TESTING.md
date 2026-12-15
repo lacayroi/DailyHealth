@@ -1,4 +1,4 @@
-# Thử chức năng v0.1.0-beta.2
+# Thử chức năng v0.1.0-beta.3
 
 Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên Android hoặc Safari trên iPhone. Giao diện được công khai; hồ sơ mặc định lưu trên trình duyệt; chỉ đưa lên Supabase khi bạn đăng nhập và bật đồng bộ. Không lưu hồ sơ vào repository. Bắt đầu với dữ liệu giả để thử; có thể chọn **Xem bản minh họa** ở cuối trang.
 
