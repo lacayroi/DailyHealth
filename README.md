@@ -18,7 +18,13 @@ Bản beta.3 dùng xanh sage, trắng ấm, lavender và peach làm nền nhấn
 2. Trong Sức khỏe, mở ảnh hồ sơ → Xuất tất cả dữ liệu sức khỏe → Lưu vào Tệp. [Hướng dẫn xuất dữ liệu của Apple](https://support.apple.com/vi-vn/guide/iphone/iph5ede58c3d/ios).
 3. Trong **Hôm nay → Nhập từ Apple Health**, chọn tệp ZIP hoặc XML, xem ngày và nguồn rồi lưu. Mỗi lần nhập thay thế bản tổng hợp vận động trước đó. App đọc tệp trên thiết bị và chỉ lưu tổng theo ngày vào hồ sơ. Bản sao JSON và đồng bộ hồ sơ đã bật sẽ bao gồm các tổng này.
 4. Chọn ngày để xem bước, quãng đường đi bộ + chạy và thời lượng bài tập đi bộ. Mỗi chỉ số dùng Garmin nếu ngày đó có số liệu Garmin, sau đó mới đến iPhone. Quy tắc này có thể bỏ qua các bước chỉ mang điện thoại trong ngày có đeo đồng hồ. Báo cáo và CSV có số liệu theo kỳ đã chọn.
-5. Trong **Hôm nay → Nhạc đi bộ**, chọn một trong ba bản hòa tấu riêng và chạm **Phát nhạc**. Bản nhạc lặp khi đi bộ, tiếp tục khi chuyển tab trong app và có thể phát ngoại tuyến sau khi tài nguyên được lưu. Bật **Phát nhạc khi mở app** để ghi nhớ sở thích trên thiết bị. Safari có thể yêu cầu chạm phát ở phiên mới. [Chính sách phát âm thanh của WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/).
+5. Trong **Hôm nay → Nhạc đi bộ**, chọn một trong chín bản hòa tấu riêng và chạm **Phát nhạc**. Bản nhạc lặp khi đi bộ, tiếp tục khi chuyển tab trong app và có thể phát ngoại tuyến sau khi tài nguyên được lưu. Bật **Phát nhạc khi mở app** để ghi nhớ sở thích trên thiết bị. Safari có thể yêu cầu chạm phát ở phiên mới. [Chính sách phát âm thanh của WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/).
+
+Trong mục **YouTube / Spotify**, dán liên kết chia sẻ và chạm **Mở trình phát**. App ghi nhớ liên kết gần nhất trên thiết bị. Khi nội dung bị giới hạn trong trình nhúng, dùng nút mở trên nền tảng tương ứng. [Trình phát YouTube](https://developers.google.com/youtube/player_parameters) · [Trình phát Spotify](https://developer.spotify.com/documentation/embeds/tutorials/creating-an-embed).
+
+Trong **Báo cáo → Tuần / Tháng**, mục đánh giá so sánh 7 hoặc 30 ngày trọn vẹn với kỳ liền trước, mặc định kết thúc hôm qua. Có thể đổi ngày để xem kỳ cũ. Mỗi chỉ số hiển thị số ngày có dữ liệu và mức thay đổi trung bình khi hai kỳ đều có số liệu cho ít nhất một nửa số ngày.
+
+Vào **Hồ sơ → Giao diện** để chọn **Theo thiết bị**, **Sáng** hoặc **Tối**. Lựa chọn được lưu trên trình duyệt này.
 
 ## Chạy
 

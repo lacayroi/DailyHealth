@@ -345,3 +345,22 @@ input::placeholder, textarea::placeholder { color: #697965; }
   .music-controls .btn { flex-grow: 1; }
 }
 @media print { .walking-music { display: none; } }
+
+.music-source.segmented { display: flex; width: fit-content; max-width: 100%; margin: 0 0 12px; }
+.stream-form { display: grid; gap: 10px; }
+.stream-form .btn { justify-self: start; }
+.stream-player { margin-top: 12px; }
+.stream-player iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+.stream-player .button-row { flex-wrap: wrap; justify-content: space-between; }
+.period-review { margin-bottom: 18px; }
+.period-review .muted { margin-top: 8px; }
+.review-list { margin: 12px 0; }
+.review-list>div { display: grid; grid-template-columns: minmax(12em, 1fr) 2fr; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.review-list dt { grid-column: 1; grid-row: 1; font-weight: 600; }
+.review-list dd { grid-column: 2; margin: 0; }
+.review-list dd.muted { margin-top: 0; }
+@media (max-width: 600px) {
+  .review-list>div { display: block; }
+  .review-list dt { margin-bottom: 4px; }
+}
+.activity-review { display: block; margin-top: 4px; }

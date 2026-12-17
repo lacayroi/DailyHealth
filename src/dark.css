@@ -1,0 +1,58 @@
+/* Keep printed reports on a light page regardless of the device preference. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111b17;
+    --panel: #192721;
+    --raised: #23352c;
+    --selected: #304b3c;
+    --text: #e5eee7;
+    --dark: #e5eee7;
+    --muted: #b0c4b7;
+    --green: #a3dbbd;
+    --cream: #253b2d;
+    --line: #3c5043;
+    --shadow: none;
+    background: var(--page);
+    color: var(--text);
+  }
+  [data-theme="dark"] body { background: var(--page); }
+  [data-theme="dark"] :is(.card, .sidebar, .topbar, .mobile-nav, .modal, .modal-heading, .goal-line>span) {
+    background: var(--panel); border-color: var(--line); color: var(--text);
+  }
+  [data-theme="dark"] :is(.walking-music, .checkin-card, .learn-card, .inline-note, .care-plan, .cloud-panel details,
+    .weather-tip, .next-dose, .reminder-summary, .segmented, .journal-date, .time-tags span, .empty-icon,
+    .checkin-symbol, .learn-icon, .journal-tags span, .connection-status, .help-fab, .privacy-label) {
+    background: var(--raised); color: var(--muted); border-color: var(--line);
+  }
+  [data-theme="dark"] :is(.btn.outlined, input, textarea, select, .mood-options button) {
+    background-color: var(--page); color: var(--text); border-color: var(--line);
+  }
+  [data-theme="dark"] :is(input,textarea)::placeholder { color: var(--muted); }
+  [data-theme="dark"] :is(.nav-item.active, .segmented .selected, .btn.soft,
+    .mood-options button.selected, .badge.neutral, .avatar, .green) { background: var(--selected); color: var(--green); }
+  [data-theme="dark"] .mobile-nav button.active::before { background: var(--selected); }
+  [data-theme="dark"] :is(.btn.primary, .brand-symbol) { background: #a3dbbd; color: #133524; }
+  [data-theme="dark"] :is(.btn.primary:hover, .brand-symbol:hover) { background: #b9e7cf; }
+  [data-theme="dark"] :is(.btn.outlined:hover, .btn.soft:hover, .icon-btn:hover, .nav-item:hover, .help-fab:hover) { background: var(--selected); color: var(--text); }
+  [data-theme="dark"] :is(.checkin-copy h2, .learn-card h2, .guidance-item h3, .weather-empty h3, .weather-main strong, .metric-value,
+    .dose-info strong, .journal-date strong, .reminder-summary h3, .guide-content section h3, .breadcrumb strong) { color: var(--text); }
+  [data-theme="dark"] :is(.nav-item, .mobile-nav button, .section-kicker, .sidebar-link, .icon-btn, .metric-top,
+    .metric-value>span, .checkin-copy p, .learn-card p, .learn-card .text-btn, .app-footer button, .field, .quiet-icon,
+    .settings-row, .guide-content section p, .care-plan p, .install-intro p, .install-steps p, .first-aid, .report-toolbar>span,
+    .notification-row, .reminder-summary p, .journal-date span, .journal-date small, .medication-config small, .medication-config p,
+    .segmented button, .y-axis, .bar-label, .bar-value, .chart-footer, .weather-details, .weather .source, .mood-field legend, .or-divider) { color: var(--muted); }
+  [data-theme="dark"] :is(.nav-item.active, .mobile-nav button.active, .segmented button.selected, .guide-content section a) { color: var(--green); }
+  [data-theme="dark"] :is(.dose-row, .guidance-item, .modal-heading, .settings-row, .journal-entry, .notification-row, .medication-config) { border-color: var(--line); }
+  [data-theme="dark"] .sleep-bar { background: #6b967d; }
+  [data-theme="dark"] .sleep-bar.latest { background: #a3dbbd; }
+  [data-theme="dark"] .sleep-bar.missing { background: var(--line); }
+  [data-theme="dark"] .weather-illustration svg:last-child { fill: var(--panel); }
+  [data-theme="dark"] :is(.lavender, .demo-banner) { background: #353145; color: #dacdf3; }
+  [data-theme="dark"] :is(.peach, .error-banner, .emergency-intro) { background: #48332c; color: #f1c2ac; }
+  [data-theme="dark"] .blue { background: #293d4e; color: #bcdcf3; }
+  [data-theme="dark"] .status-banner:not(.demo-banner,.error-banner) { background: #423b25; color: #ecd598; }
+  [data-theme="dark"] :is(.danger, .form-error) { color: #ffbbab; }
+  [data-theme="dark"] .toast { background: #304e40; color: #f1faf3; }
+  [data-theme="dark"] .modal::backdrop { background: #07110dc4; }
+}

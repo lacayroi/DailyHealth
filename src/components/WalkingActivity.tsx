@@ -16,7 +16,7 @@ function Measurements({ day }: { day?: MovementDay }) {
   </div>)}</dl>;
 }
 
-export function WalkingActivity({ history, open }: { history?: MovementHistory; open: () => void }) {
+export function WalkingActivity({ history, open, review }: { history?: MovementHistory; open: () => void; review: () => void }) {
   const dates = useMemo(() => Object.keys(history ?? {}).sort(), [history]);
   const [selected, setSelected] = useState('');
   const date = selected || dates.at(-1);
@@ -27,6 +27,7 @@ export function WalkingActivity({ history, open }: { history?: MovementHistory; 
       {history?.[date] ? <Measurements day={history[date]} /> : <p className="muted">Chưa có dữ liệu trong ngày này.</p>}
     </> : <p className="muted">Xem bước chân, quãng đường và buổi đi bộ từ iPhone và Garmin Forerunner 55.</p>}
     <button className="btn outlined" onClick={open}><Upload size={16} />Nhập từ Apple Health</button>
+    {date && <button className="text-btn activity-review" onClick={review}>Xem đánh giá tuần</button>}
   </section>;
 }
 
