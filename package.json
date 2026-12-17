@@ -17,9 +17,11 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
+    "@zip.js/zip.js": "^2.27.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "saxes": "^6.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

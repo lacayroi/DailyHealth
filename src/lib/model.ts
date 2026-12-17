@@ -1,3 +1,4 @@
+import { validMovement, type MovementHistory } from './movement';
 export type Tab = 'today' | 'medications' | 'journal' | 'reports' | 'profile';
 export type DoseStatus = 'taken' | 'skipped';
 export interface Profile {
@@ -18,6 +19,7 @@ export interface Seizure {
 }
 export interface Location { name: string; latitude: number; longitude: number; updatedAt: string; }
 export interface AppData {
+  movement?: MovementHistory;
   version: 1; profile: Profile; medications: Medication[];
   doses: Record<string, { status: DoseStatus; recordedAt: string }>;
   checkIns: CheckIn[]; seizures: Seizure[]; location: Location | null;
@@ -90,7 +92,7 @@ export function isAppData(raw: unknown): raw is AppData {
   if (!raw || typeof raw !== 'object') return false;
   const d = raw as AppData;
   const str = (v: unknown) => typeof v === 'string';
-  return d.version === 1 && !!d.profile && str(d.profile.name) && str(d.profile.condition)
+  return d.version === 1 && (d.movement === undefined || validMovement(d.movement)) && !!d.profile && str(d.profile.name) && str(d.profile.condition)
     && typeof d.profile.sleepGoal === 'number' && d.profile.sleepGoal >= 1 && d.profile.sleepGoal <= 16
     && str(d.profile.timezone) && str(d.profile.bedtime) && str(d.profile.emergencyNumber)
     && str(d.profile.emergencyName) && str(d.profile.emergencyPhone) && str(d.profile.carePlan) && str(d.profile.nextAppointment)
@@ -106,12 +108,14 @@ export function download(filename: string, content: string, type = 'application/
 }
 export function reportCsv(data: AppData, days: number) {
   const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
-  const rows: unknown[][] = [['Ngày', 'Giờ ngủ', 'Tâm trạng /5', 'Căng thẳng /5', 'Vận động (phút)', 'Cơn / dấu hiệu đã ghi', 'Đã uống', 'Đã bỏ', 'Chưa xác nhận (đã đến giờ)']];
+  const rows: unknown[][] = [['Ngày', 'Giờ ngủ', 'Tâm trạng /5', 'Căng thẳng /5', 'Vận động (phút)', 'Cơn / dấu hiệu đã ghi', 'Đã uống', 'Đã bỏ', 'Chưa xác nhận (đã đến giờ)', 'Bước chân', 'Nguồn bước', 'Đi bộ + chạy (km)', 'Nguồn quãng đường', 'Buổi đi bộ (phút)', 'Nguồn buổi đi bộ']];
   for (const date of periodDates(days)) {
     const c = data.checkIns.find(c => c.date === date);
     const doses = scheduledDoses(data, date).filter(d => d.scheduledAt <= new Date());
+    const activity = data.movement?.[date];
     rows.push([date, c?.sleep, c?.mood, c?.stress, c?.exercise, data.seizures.filter(s => localDate(new Date(s.occurredAt)) === date).length,
-      doses.filter(d => d.log?.status === 'taken').length, doses.filter(d => d.log?.status === 'skipped').length, doses.filter(d => !d.log).length]);
+      doses.filter(d => d.log?.status === 'taken').length, doses.filter(d => d.log?.status === 'skipped').length, doses.filter(d => !d.log).length,
+      activity?.steps?.value, activity?.steps?.source, activity?.distanceKm?.value, activity?.distanceKm?.source, activity?.walkingMinutes?.value, activity?.walkingMinutes?.source]);
   }
   return '\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n');
 }

@@ -12,6 +12,14 @@ Bản beta.3 dùng xanh sage, trắng ấm, lavender và peach làm nền nhấn
 
 [Ảnh điện thoại](./docs/screenshots/today-mobile.png) · [Ảnh máy tính với dữ liệu minh họa](./docs/screenshots/today-desktop.png). Đã rà soát 5 tab ở chiều rộng 320/360/390/768/1024/1440 px. Bộ tài nguyên ngoại tuyến giảm từ 32 xuống 20 tệp nhờ chỉ giữ WOFF2, vẫn đủ các bộ ký tự và độ đậm của phông tiếng Việt. Ảnh là hồ sơ trống hoặc dữ liệu minh họa, không chứa thông tin sức khỏe thật.
 
+## Đi bộ với iPhone và Garmin Forerunner 55
+
+1. Đồng bộ đồng hồ khi Garmin Connect đang mở. Trong Sức khỏe trên iPhone, mở ảnh hồ sơ → Ứng dụng và dịch vụ → Connect, cho phép ghi bước chân, quãng đường đi bộ + chạy và bài tập. [Hướng dẫn Garmin Connect](https://support.garmin.com/en-US/?faq=lK5FPB9iPF5PXFkIpFlFPA).
+2. Trong Sức khỏe, mở ảnh hồ sơ → Xuất tất cả dữ liệu sức khỏe → Lưu vào Tệp. [Hướng dẫn xuất dữ liệu của Apple](https://support.apple.com/vi-vn/guide/iphone/iph5ede58c3d/ios).
+3. Trong **Hôm nay → Nhập từ Apple Health**, chọn tệp ZIP hoặc XML, xem ngày và nguồn rồi lưu. Mỗi lần nhập thay thế bản tổng hợp vận động trước đó. App đọc tệp trên thiết bị và chỉ lưu tổng theo ngày vào hồ sơ. Bản sao JSON và đồng bộ hồ sơ đã bật sẽ bao gồm các tổng này.
+4. Chọn ngày để xem bước, quãng đường đi bộ + chạy và thời lượng bài tập đi bộ. Mỗi chỉ số dùng Garmin nếu ngày đó có số liệu Garmin, sau đó mới đến iPhone. Quy tắc này có thể bỏ qua các bước chỉ mang điện thoại trong ngày có đeo đồng hồ. Báo cáo và CSV có số liệu theo kỳ đã chọn.
+5. Trong **Hôm nay → Nhạc đi bộ**, chọn một trong ba bản hòa tấu riêng và chạm **Phát nhạc**. Bản nhạc lặp khi đi bộ, tiếp tục khi chuyển tab trong app và có thể phát ngoại tuyến sau khi tài nguyên được lưu. Bật **Phát nhạc khi mở app** để ghi nhớ sở thích trên thiết bị. Safari có thể yêu cầu chạm phát ở phiên mới. [Chính sách phát âm thanh của WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/).
+
 ## Chạy
 
 Yêu cầu Node.js 22.12+ và npm. Thư mục chứa README này là gốc ứng dụng.
@@ -76,7 +84,7 @@ Giao diện nhắc nền không được quảng cáo là đã hoạt động kh
 - Đã kiểm tra phân quyền trên Supabase thật bằng hai tài khoản tạm. Trước phát hành rộng cần hoàn thiện quy trình quyền truy cập, khôi phục, lưu giữ/xóa và sao lưu máy chủ cho dữ liệu sức khỏe thật.
 - Đồng bộ trong phiên đang mở; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
 - Khi đổi múi giờ điện thoại, rà soát giờ thuốc với đội ngũ điều trị và lưu lại hồ sơ trước khi bật lại nhắc nền. Không tự chuyển đổi phác đồ khi đi xa.
-- Không tích hợp đồng hồ, không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
+- Dữ liệu đồng hồ được nhập qua bản xuất Apple Health. App không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
 - Worker nhắc nền hiện giới hạn 1.000 tài khoản bật nhắc mỗi lần chạy. Cần hàng đợi, chia tải và giám sát trước mở rộng.
 - Bản chạy thử Sites chỉ dành cho chủ sở hữu. Việc cài PWA/ngoại tuyến trên URL có lớp đăng nhập phụ thuộc phiên xác thực; kiểm thử phát hành trên tên miền dự định sử dụng.
 

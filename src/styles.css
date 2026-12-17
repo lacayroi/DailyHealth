@@ -318,3 +318,30 @@ input::placeholder, textarea::placeholder { color: #697965; }
   .today-layout { display: block; }
   .today-layout>* { margin-bottom: 16px; }
 }
+
+.walking-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.walking-music { background: #f1f4ee; }
+.music-heading, .music-controls { display: flex; gap: 10px; align-items: center; }
+.music-heading { color: var(--green); margin-bottom: 14px; }
+.music-controls select { min-width: 0; flex: 1; font-size: 1rem; }
+.music-auto { margin-top: 8px; align-items: center; min-height: 44px; }
+.walking-date { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .875rem; }
+.walking-date input { width: auto; max-width: 100%; }
+.walking-activity .btn, .import-preview .btn { margin-top: 12px; }
+.walking-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 2px; }
+.walking-values dt, .walking-values small { color: var(--muted); font-size: .75rem; }
+.walking-values dd { margin: 4px 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.movement-report, .music-away .walking-music { margin-bottom: 18px; }
+.health-steps { margin: 0; padding-left: 1.4rem; line-height: 1.7; }
+.health-steps li + li { margin-top: .5rem; }
+.import-preview { border-top: 1px solid var(--line); padding-top: 14px; }
+.import-preview .muted { margin-top: 15px; }
+@media (max-width: 800px) {
+  .walking-grid { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 600px) {
+  .music-controls { flex-wrap: wrap; }
+  .music-controls select { flex-basis: 175px; }
+  .music-controls .btn { flex-grow: 1; }
+}
+@media print { .walking-music { display: none; } }

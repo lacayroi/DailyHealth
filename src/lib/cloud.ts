@@ -1,8 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+import { cloudUrl, cloudKey } from './cloudConfig';
 export const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
-export const cloud = url && key ? createClient(url, key, {
+export const cloud = cloudUrl && cloudKey ? createClient(cloudUrl, cloudKey, {
   auth: { flowType: 'pkce', detectSessionInUrl: true, autoRefreshToken: true, persistSession: true },
 }) : null;
 export function applicationServerKey(value: string): Uint8Array<ArrayBuffer> {

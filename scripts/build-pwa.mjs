@@ -32,6 +32,25 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!ASSETS.includes(url.pathname)) return;
+  // Safari probes audio files with byte ranges, including during offline playback.
+  if (url.pathname.endsWith('.mp3') && request.headers.has('Range')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const track = await cache.match(url.pathname, { ignoreVary: true });
+      if (!track) return fetch(request);
+      const file = await track.blob();
+      const range = /^bytes=(\\d*)-(\\d*)$/i.exec(request.headers.get('Range'));
+      if (!range) return track;
+      const start = range[1] ? Number(range[1]) : Math.max(0, file.size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), file.size - 1) : file.size - 1;
+      if (start > end || start >= file.size) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + file.size } });
+      return new Response(file.slice(start, end + 1), { status: 206, headers: {
+        'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1),
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + file.size
+      } });
+    })());
+    return;
+  }
   // Static assets are identical across Origin/encoding variants. Dev previews may
   // add Vary: Origin, so use the precached response for module requests as well.
   event.respondWith(caches.open(CACHE).then(cache => cache.match(url.pathname, { ignoreVary: true })).then(cached => cached || fetch(request)));
