@@ -341,7 +341,7 @@ input::placeholder, textarea::placeholder { color: #697965; }
 }
 @media (max-width: 600px) {
   .music-controls { flex-wrap: wrap; }
-  .music-controls select { flex-basis: 175px; }
+  .music-controls select { flex-basis: 100%; }
   .music-controls .btn { flex-grow: 1; }
 }
 @media print { .walking-music { display: none; } }
@@ -376,3 +376,8 @@ input::placeholder, textarea::placeholder { color: #697965; }
 .copy-row div { min-width: 0; }
 .copy-row code { display: block; font-size: .8125rem; overflow-wrap: anywhere; color: var(--muted); }
 .walking-activity .btn { margin-right: 8px; }
+.song-row { display: flex; align-items: center; gap: 6px; }
+.song-row .song { flex: 1; min-width: 0; }
+.song-row a { min-height: 44px; display: flex; align-items: center; padding: 0 8px; font-size: .8125rem; }
+.my-music { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; }
+.my-music .source { flex-basis: 100%; margin: 4px 0 0; }

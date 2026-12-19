@@ -37,3 +37,6 @@ export function songLink(songs: Song[], id: string) {
   return { platform: 'YouTube' as const, url: 'https://www.youtube.com/watch?v=' + id,
     embed: 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&autoplay=1&loop=1&playlist=' + [...rest, id].join(',') };
 }
+
+export const spotifySearch = (group: string, title: string) => 'https://open.spotify.com/search/'
+  + encodeURIComponent((title.replace(/\(.*?\)|·/g, ' ') + (group === 'Quang Vinh' ? ' Quang Vinh' : '')).replace(/\s+/g, ' ').trim());
