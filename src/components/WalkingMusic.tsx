@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseMusicLink, type MusicLink } from '../lib/musicLink';
+import { songGroups, songLink } from '../lib/songs';
 import { Headphones, Pause, Play } from 'lucide-react';
 
 const tracks = [
@@ -58,9 +59,21 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
       <div className="music-heading"><Headphones size={21} /><h2>Nhạc đi bộ</h2></div>
       {home && <div className="music-source segmented" aria-label="Nguồn nhạc">
         <button aria-pressed={!external} className={!external ? 'selected' : ''} onClick={() => { setExternal(false); setLink(null); }}>Thư viện ({tracks.length})</button>
-        <button aria-pressed={external} className={external ? 'selected' : ''} onClick={() => { audio.current?.pause(); setMessage(''); setExternal(true); }}>YouTube / Spotify</button>
+        <button aria-pressed={external} className={external ? 'selected' : ''} onClick={() => { audio.current?.pause(); setMessage(''); setExternal(true); }}>Nhạc trẻ · YouTube / Spotify</button>
       </div>}
       {external ? <>
+        {link && <div className="stream-player">
+          {online && <iframe key={link.embed} title={'Trình phát ' + link.platform} src={link.embed} height={link.platform === 'Spotify' ? 152 : 220} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
+          <div className="button-row"><a className="text-btn" href={link.url} target="_blank" rel="noreferrer">Mở trên {link.platform}</a>
+          <button className="text-btn" onClick={() => setLink(null)}>Đóng trình phát</button></div>
+        </div>}
+        {home && <div className="song-list">{songGroups.map(group => <details key={group.name} open={group === songGroups[0]}>
+          <summary>{group.name}</summary>
+          <div>{group.songs.map(song => {
+            const next = songLink(group.songs, song.id);
+            return <button key={song.id} className="song" disabled={!online} aria-pressed={link?.embed === next.embed} onClick={() => setLink(next)}><Play size={15} />{song.title}</button>;
+          })}</div>
+        </details>)}<p className="source">Phát từ YouTube, hết bài tự chuyển bài kế tiếp. Nhạc có thể dừng khi khóa màn hình.</p></div>}
         {home && <form className="stream-form" onSubmit={e => {
           e.preventDefault();
           const next = parseMusicLink(input);
@@ -73,11 +86,6 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
         </form>}
         {linkError && <p role="alert" className="form-error">{linkError}</p>}
         {!online && <p className="muted">Cần có mạng để nghe trực tuyến. Bạn có thể nghe nhạc trong Thư viện.</p>}
-        {link && <div className="stream-player">
-          {online && <iframe key={link.embed} title={'Trình phát ' + link.platform} src={link.embed} height={link.platform === 'Spotify' ? 152 : 220} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
-          <div className="button-row"><a className="text-btn" href={link.url} target="_blank" rel="noreferrer">Mở trên {link.platform}</a>
-          <button className="text-btn" onClick={() => setLink(null)}>Đóng trình phát</button></div>
-        </div>}
       </> : <><div className="music-controls">
         <select aria-label="Chọn bản nhạc" value={track.file} onChange={e => {
           const next = tracks.find(t => t.file === e.target.value)!;

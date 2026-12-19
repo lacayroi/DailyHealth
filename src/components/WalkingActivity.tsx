@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Footprints, Upload } from 'lucide-react';
+import { Footprints, RefreshCw, Upload } from 'lucide-react';
 import type { MovementDay, MovementHistory, MovementMetric } from '../lib/movement';
 
 const labels: Record<MovementMetric, string> = {
@@ -16,7 +16,7 @@ function Measurements({ day }: { day?: MovementDay }) {
   </div>)}</dl>;
 }
 
-export function WalkingActivity({ history, open, review }: { history?: MovementHistory; open: () => void; review: () => void }) {
+export function WalkingActivity({ history, open, automate, review }: { automate: () => void; history?: MovementHistory; open: () => void; review: () => void }) {
   const dates = useMemo(() => Object.keys(history ?? {}).sort(), [history]);
   const [selected, setSelected] = useState('');
   const date = selected || dates.at(-1);
@@ -26,6 +26,7 @@ export function WalkingActivity({ history, open, review }: { history?: MovementH
       <label className="walking-date">Ngày xem <input type="date" aria-label="Ngày xem vận động" value={date} min={dates[0]} max={dates.at(-1)} onChange={e => setSelected(e.target.value)} /></label>
       {history?.[date] ? <Measurements day={history[date]} /> : <p className="muted">Chưa có dữ liệu trong ngày này.</p>}
     </> : <p className="muted">Xem bước chân, quãng đường và buổi đi bộ từ iPhone và Garmin Forerunner 55.</p>}
+    <button className="btn primary" onClick={automate}><RefreshCw size={16} />Cập nhật tự động</button>
     <button className="btn outlined" onClick={open}><Upload size={16} />Nhập từ Apple Health</button>
     {date && <button className="text-btn activity-review" onClick={review}>Xem đánh giá tuần</button>}
   </section>;
@@ -84,7 +85,7 @@ export function ImportActivity({ save }: { save: (history: MovementHistory) => v
     {last && preview && <div className="import-preview"><h3>{dates.length} ngày có dữ liệu</h3>
       <p>{showDate(dates[0])} – {showDate(last)}</p><p>Ngày gần nhất · {showDate(last)}</p>
       <Measurements day={preview[last]} />
-      <p className="muted">Khi lưu, bản nhập này sẽ thay thế phần vận động đã nhập trước đó.</p>
+      <p className="muted">Khi lưu, các ngày có trong tệp sẽ được cập nhật; những ngày khác giữ nguyên.</p>
       <button className="btn primary" onClick={() => save(preview)}>Lưu dữ liệu vận động</button>
     </div>}
   </div>;

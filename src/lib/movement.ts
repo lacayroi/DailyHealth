@@ -14,3 +14,28 @@ export function validMovement(raw: unknown): raw is MovementHistory {
     });
   });
 }
+
+export interface MovementRow { day: string; source: MovementSource; steps: number | null; distance_km: number | null }
+
+/** Garmin wins per metric; within one source a day's total only grows. Returns `current` itself when nothing changes. */
+export function mergeMovement(current: MovementHistory, incoming: MovementHistory): MovementHistory {
+  let next = current;
+  for (const [date, day] of Object.entries(incoming)) for (const key of Object.keys(day) as MovementMetric[]) {
+    const item = day[key]!, old = next[date]?.[key];
+    if (old && (old.source === item.source ? old.value >= item.value : old.source === 'Garmin')) continue;
+    if (next === current) next = { ...current };
+    next[date] = { ...next[date], [key]: item };
+  }
+  return next;
+}
+
+export function remoteMovement(rows: MovementRow[]): MovementHistory {
+  let history: MovementHistory = {};
+  for (const { day, source, steps, distance_km } of rows) {
+    const metrics: MovementDay = {};
+    if (steps !== null) metrics.steps = { value: Math.round(Number(steps)), source };
+    if (distance_km !== null) metrics.distanceKm = { value: Number(distance_km), source };
+    if (steps !== null || distance_km !== null) history = mergeMovement(history, { [day]: metrics });
+  }
+  return history;
+}

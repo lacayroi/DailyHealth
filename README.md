@@ -14,13 +14,15 @@ Bản beta.3 dùng xanh sage, trắng ấm, lavender và peach làm nền nhấn
 
 ## Đi bộ với iPhone và Garmin Forerunner 55
 
+**Cập nhật tự động:** trình duyệt không đọc được Apple Health, nên app dùng một Phím tắt trên iPhone. Đăng nhập, vào **Hôm nay → Cập nhật tự động → Tạo mã kết nối** rồi làm theo hướng dẫn một lần. Phím tắt gửi bước chân và quãng đường của 7 ngày gần nhất vào tài khoản; app lấy về khi mở hoặc khi quay lại màn hình. Thời lượng buổi đi bộ vẫn cần nhập từ tệp theo các bước dưới đây.
+
 1. Đồng bộ đồng hồ khi Garmin Connect đang mở. Trong Sức khỏe trên iPhone, mở ảnh hồ sơ → Ứng dụng và dịch vụ → Connect, cho phép ghi bước chân, quãng đường đi bộ + chạy và bài tập. [Hướng dẫn Garmin Connect](https://support.garmin.com/en-US/?faq=lK5FPB9iPF5PXFkIpFlFPA).
 2. Trong Sức khỏe, mở ảnh hồ sơ → Xuất tất cả dữ liệu sức khỏe → Lưu vào Tệp. [Hướng dẫn xuất dữ liệu của Apple](https://support.apple.com/vi-vn/guide/iphone/iph5ede58c3d/ios).
-3. Trong **Hôm nay → Nhập từ Apple Health**, chọn tệp ZIP hoặc XML, xem ngày và nguồn rồi lưu. Mỗi lần nhập thay thế bản tổng hợp vận động trước đó. App đọc tệp trên thiết bị và chỉ lưu tổng theo ngày vào hồ sơ. Bản sao JSON và đồng bộ hồ sơ đã bật sẽ bao gồm các tổng này.
+3. Trong **Hôm nay → Nhập từ Apple Health**, chọn tệp ZIP hoặc XML, xem ngày và nguồn rồi lưu. Các ngày có trong tệp được cập nhật, những ngày khác giữ nguyên. App đọc tệp trên thiết bị và chỉ lưu tổng theo ngày vào hồ sơ. Bản sao JSON và đồng bộ hồ sơ đã bật sẽ bao gồm các tổng này.
 4. Chọn ngày để xem bước, quãng đường đi bộ + chạy và thời lượng bài tập đi bộ. Mỗi chỉ số dùng Garmin nếu ngày đó có số liệu Garmin, sau đó mới đến iPhone. Quy tắc này có thể bỏ qua các bước chỉ mang điện thoại trong ngày có đeo đồng hồ. Báo cáo và CSV có số liệu theo kỳ đã chọn.
 5. Trong **Hôm nay → Nhạc đi bộ**, chọn một trong chín bản hòa tấu riêng và chạm **Phát nhạc**. Bản nhạc lặp khi đi bộ, tiếp tục khi chuyển tab trong app và có thể phát ngoại tuyến sau khi tài nguyên được lưu. Bật **Phát nhạc khi mở app** để ghi nhớ sở thích trên thiết bị. Safari có thể yêu cầu chạm phát ở phiên mới. [Chính sách phát âm thanh của WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/).
 
-Trong mục **YouTube / Spotify**, dán liên kết chia sẻ và chạm **Mở trình phát**. App ghi nhớ liên kết gần nhất trên thiết bị. Khi nội dung bị giới hạn trong trình nhúng, dùng nút mở trên nền tảng tương ứng. [Trình phát YouTube](https://developers.google.com/youtube/player_parameters) · [Trình phát Spotify](https://developer.spotify.com/documentation/embeds/tutorials/creating-an-embed).
+Mục **Nhạc trẻ · YouTube / Spotify** có sẵn danh sách Quang Vinh, nhạc trẻ 8x 9x và nhạc gần đây, phát từ kênh YouTube của nghệ sĩ hoặc hãng phát hành (sửa trong `src/lib/songs.ts`). Cũng có thể dán liên kết chia sẻ và chạm **Mở trình phát**. App ghi nhớ liên kết gần nhất trên thiết bị. Khi nội dung bị giới hạn trong trình nhúng, dùng nút mở trên nền tảng tương ứng. [Trình phát YouTube](https://developers.google.com/youtube/player_parameters) · [Trình phát Spotify](https://developer.spotify.com/documentation/embeds/tutorials/creating-an-embed).
 
 Trong **Báo cáo → Tuần / Tháng**, mục đánh giá so sánh 7 hoặc 30 ngày trọn vẹn với kỳ liền trước, mặc định kết thúc hôm qua. Có thể đổi ngày để xem kỳ cũ. Mỗi chỉ số hiển thị số ngày có dữ liệu và mức thay đổi trung bình khi hai kỳ đều có số liệu cho ít nhất một nửa số ngày.
 
@@ -90,7 +92,7 @@ Giao diện nhắc nền không được quảng cáo là đã hoạt động kh
 - Đã kiểm tra phân quyền trên Supabase thật bằng hai tài khoản tạm. Trước phát hành rộng cần hoàn thiện quy trình quyền truy cập, khôi phục, lưu giữ/xóa và sao lưu máy chủ cho dữ liệu sức khỏe thật.
 - Đồng bộ trong phiên đang mở; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
 - Khi đổi múi giờ điện thoại, rà soát giờ thuốc với đội ngũ điều trị và lưu lại hồ sơ trước khi bật lại nhắc nền. Không tự chuyển đổi phác đồ khi đi xa.
-- Dữ liệu đồng hồ được nhập qua bản xuất Apple Health. App không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
+- Dữ liệu đồng hồ đến từ Phím tắt iPhone hoặc bản xuất Apple Health, không kết nối thẳng với Garmin. App không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
 - Worker nhắc nền hiện giới hạn 1.000 tài khoản bật nhắc mỗi lần chạy. Cần hàng đợi, chia tải và giám sát trước mở rộng.
 - Bản chạy thử Sites chỉ dành cho chủ sở hữu. Việc cài PWA/ngoại tuyến trên URL có lớp đăng nhập phụ thuộc phiên xác thực; kiểm thử phát hành trên tên miền dự định sử dụng.
 

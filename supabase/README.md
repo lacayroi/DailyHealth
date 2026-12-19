@@ -41,7 +41,7 @@ npm run check:supabase
 
 ## 1. Cơ sở dữ liệu
 
-Với Supabase CLI v3, chạy `supabase db push --remote=elxxihainhbpamvieahc --yes`, hoặc chạy migration `migrations/202612150001_health.sql` trong SQL Editor. Bật email sign-in và đặt Site URL/Redirect URLs đúng origin + base path của PWA. Đăng nhập dùng PKCE: mở email trên cùng trình duyệt đã yêu cầu.
+Với Supabase CLI v3, chạy `supabase db push --remote=elxxihainhbpamvieahc --yes`, hoặc chạy lần lượt các tệp trong `migrations/` bằng SQL Editor. `202612190001_movement_sync.sql` thêm phần nhận vận động từ Phím tắt iPhone: hàm `receive_movement` gọi được bằng khóa publishable nhưng cần mã riêng của người dùng; máy chủ chỉ lưu mã băm. Bật email sign-in và đặt Site URL/Redirect URLs đúng origin + base path của PWA. Đăng nhập dùng PKCE: mở email trên cùng trình duyệt đã yêu cầu.
 
 Các bảng đều bật RLS. Chỉ người dùng đăng nhập được đọc/sửa hồ sơ và subscription của mình. Bảng job và hàm claim chỉ server service_role sử dụng. Dùng `save_health_record` để ghi có kiểm tra revision; không tự sửa trực tiếp bảng từ các client khác. Giới hạn bản sao tài khoản 1 MB.
 
