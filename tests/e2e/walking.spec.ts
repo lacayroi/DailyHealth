@@ -29,11 +29,27 @@ test('plays bundled walking music offline, switches track and retains opening pr
   await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
   await page.getByLabel('Chọn bản nhạc').selectOption('ven-ho');
   await expect.poll(() => page.locator('audio').evaluate(a => a instanceof HTMLAudioElement && a.currentSrc.endsWith('ven-ho.mp3') && !a.paused && a.currentTime > 0)).toBe(true);
+  const audio = page.locator('audio');
+  const seek = page.getByRole('slider', { name: 'Tua bản nhạc' });
+  await expect(seek).toBeEnabled();
+  await page.getByRole('button', { name: 'Tạm dừng' }).click();
+  await seek.click();
+  const fractionPlayed = await audio.evaluate(a => { const player = a as HTMLAudioElement; return player.currentTime / player.duration; });
+  expect(fractionPlayed).toBeGreaterThan(0.45);
+  expect(fractionPlayed).toBeLessThan(0.55);
+  await page.getByRole('button', { name: 'Phát nhạc', exact: true }).click();
+  await audio.evaluate(a => { const player = a as HTMLAudioElement; player.currentTime = player.duration - 0.2; });
+  await expect(page.getByLabel('Chọn bản nhạc')).toHaveValue('gio-chieu');
+  await page.getByRole('button', { name: 'Bài trước' }).click();
+  await expect(page.getByLabel('Chọn bản nhạc')).toHaveValue('ven-ho');
+  await page.getByLabel('Lặp một bài').check();
+  await expect(audio).toHaveJSProperty('loop', true);
   await page.getByRole('button', { name: 'Báo cáo', exact: true }).last().click();
   await page.getByRole('button', { name: 'Tạm dừng' }).click();
   await page.goto('./#today');
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Phát nhạc khi mở app' })).toBeChecked();
+  await expect(page.getByLabel('Lặp một bài')).toBeChecked();
   await expect(page.getByLabel('Chọn bản nhạc')).toHaveValue('ven-ho');
   expect(await page.evaluate(async () => {
     const res = await fetch('music/ven-ho.mp3', { headers: { Range: 'bytes=0-1' } });
