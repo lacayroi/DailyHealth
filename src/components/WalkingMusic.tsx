@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { parseMusicLink, type MusicLink } from '../lib/musicLink';
 import { songGroups, songLink, spotifySearch } from '../lib/songs';
 import { addSong, loadSongs, removeSong, type MySong } from '../lib/myMusic';
-import { Headphones, Pause, Play, SkipForward, Trash2, Upload } from 'lucide-react';
+import { Headphones, Pause, Play, SkipBack, SkipForward, Trash2, Upload } from 'lucide-react';
 
 interface Track { file: string; title: string; detail?: string; blob?: Blob }
 const tracks: Track[] = [
@@ -20,16 +20,43 @@ const key = 'suckhoe:walking-music';
 function preferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
-    return { track: tracks.find(t => t.file === saved.track) ?? tracks[0], own: String(saved.track ?? '').startsWith('my:') ? saved.track as string : '', auto: saved.auto === true };
-  } catch { return { track: tracks[0], own: '', auto: false }; }
+    return { track: tracks.find(t => t.file === saved.track) ?? tracks[0], own: String(saved.track ?? '').startsWith('my:') ? saved.track as string : '', repeatOne: saved.repeatOne === true, auto: saved.auto === true };
+  } catch { return { track: tracks[0], own: '', repeatOne: false, auto: false }; }
 }
 const ownTrack = (song: MySong): Track => ({ file: 'my:' + song.id, title: song.title, blob: song.blob });
 const trackUrl = (file: string) => import.meta.env.BASE_URL + 'music/' + file + '.mp3';
+
+const byTitle = (a: Track, b: Track) => a.title.localeCompare(b.title, 'vi') || a.file.localeCompare(b.file);
+const elapsed = (seconds: number) => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+
+function TrackProgress({ audio }: { audio: RefObject<HTMLAudioElement | null> }) {
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
+  useEffect(() => {
+    const player = audio.current!;
+    const update = () => {
+      setPosition(Math.floor(player.currentTime));
+      setDuration(Number.isFinite(player.duration) ? player.duration : 0);
+    };
+    update();
+    const events = ['timeupdate', 'durationchange', 'emptied'];
+    for (const event of events) player.addEventListener(event, update);
+    return () => { for (const event of events) player.removeEventListener(event, update); };
+  }, [audio]);
+  return <div className="track-progress">
+    <span>{elapsed(position)}</span>
+    <input type="range" aria-label="Tua bản nhạc" min={0} max={duration} step="any" value={Math.min(position, duration)}
+      disabled={!duration} aria-valuetext={elapsed(position) + ' / ' + elapsed(duration)}
+      onChange={e => { const seconds = e.currentTarget.valueAsNumber; if (audio.current && duration) { audio.current.currentTime = seconds; setPosition(seconds); } }} />
+    <span>{duration ? elapsed(duration) : '—'}</span>
+  </div>;
+}
 
 export default function WalkingMusic({ home, online }: { home: boolean; online: boolean }) {
   const [initial] = useState(preferences);
   const [track, setTrack] = useState(initial.track);
   const [auto, setAuto] = useState(initial.auto);
+  const [repeatOne, setRepeatOne] = useState(initial.repeatOne);
   const [playing, setPlaying] = useState(false);
   const [message, setMessage] = useState('');
   const [external, setExternal] = useState(false);
@@ -40,6 +67,7 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
   const [linkError, setLinkError] = useState('');
   const audio = useRef<HTMLAudioElement>(null);
   const [own, setOwn] = useState<Track[]>([]);
+  const [libraryReady, setLibraryReady] = useState(false);
   const [adding, setAdding] = useState(false);
   const pendingOwn = useRef(initial.own), objectUrl = useRef('');
   function play() {
@@ -68,13 +96,16 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
     let failed = 0;
     // Ask the browser not to clear saved songs when storage runs low.
     await navigator.storage?.persist?.().catch(() => false);
-    for (const file of files) { try { await addSong(file); } catch { failed++; } }
-    try {
-      const list = (await loadSongs()).map(ownTrack), known = new Set(own.map(t => t.file));
-      setOwn(list);
-      const first = list.find(t => !known.has(t.file));
-      if (first) choose(first, !audio.current!.paused);
-    } catch { failed = files.length; }
+    const added: Track[] = [];
+    for (const file of files) {
+      try { added.push(ownTrack(await addSong(file))); }
+      catch { failed++; }
+    }
+    if (added.length) {
+      added.sort(byTitle);
+      setOwn(list => [...list, ...added].sort(byTitle));
+      choose(added[0], !audio.current!.paused);
+    }
     if (failed) setMessage(`Chưa lưu được ${failed} bài. Kiểm tra dung lượng trống rồi thử lại.`);
     setAdding(false);
   }
@@ -92,17 +123,17 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
     if (initial.auto && !initial.own) play();
     loadSongs().then(songs => {
       if (!active) return;
-      const list = songs.map(ownTrack); setOwn(list);
+      const list = songs.map(ownTrack).sort(byTitle); setOwn(list);
       const saved = list.find(t => t.file === pendingOwn.current);
       if (saved) choose(saved, initial.auto);
       pendingOwn.current = '';
-    }).catch(() => { pendingOwn.current = ''; });
+    }).catch(() => { if (active) pendingOwn.current = ''; }).finally(() => { if (active) setLibraryReady(true); });
     return () => { active = false; player.pause(); if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); objectUrl.current = ''; };
   }, [initial]);
   useEffect(() => {
     if (pendingOwn.current) return;
-    try { localStorage.setItem(key, JSON.stringify({ track: track.file, auto })); } catch { /* Playback still works for this session. */ }
-  }, [track, auto]);
+    try { localStorage.setItem(key, JSON.stringify({ track: track.file, auto, repeatOne })); } catch { /* Playback still works for this session. */ }
+  }, [track, auto, repeatOne]);
   // Title and buttons on the phone's lock screen.
   useEffect(() => {
     if (!('mediaSession' in navigator) || external) return;
@@ -110,18 +141,21 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
     if (typeof MediaMetadata !== 'undefined') media.metadata = new MediaMetadata({ title: track.title, artist: track.blob ? 'Nhạc của tôi' : 'Nhạc đi bộ', album: 'Sức Khỏe Mỗi Ngày',
       artwork: [{ src: import.meta.env.BASE_URL + 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
     const actions: [MediaSessionAction, () => void][] = [['play', play], ['pause', () => audio.current?.pause()], ['nexttrack', () => skip(1)], ['previoustrack', () => skip(-1)]];
-    for (const [name, run] of actions) media.setActionHandler(name, run);
-    return () => { media.metadata = null; for (const [name] of actions) media.setActionHandler(name, null); };
+    const supported: MediaSessionAction[] = [];
+    for (const [name, run] of actions) {
+      try { media.setActionHandler(name, run); supported.push(name); } catch { /* Some browsers support only play and pause. */ }
+    }
+    return () => { media.metadata = null; for (const name of supported) media.setActionHandler(name, null); };
   }, [track, own, external]);
   return <>
-    <audio ref={audio} src={trackUrl(initial.track.file)} preload="none" loop={!track.blob || own.length < 2} onEnded={() => skip(1)}
+    <audio ref={audio} src={trackUrl(initial.track.file)} preload="none" loop={repeatOne || (!!track.blob && own.length === 1)} onEnded={() => skip(1)}
       onPlaying={() => { setPlaying(true); setMessage(''); }} onPause={() => setPlaying(false)}
       onError={() => { setPlaying(false); setMessage('Chưa tải được bản nhạc. Hãy thử phát lại.'); }} />
     {(home || playing || message || link) && <section className="card walking-music" aria-label="Nhạc đi bộ">
       <div className="music-heading"><Headphones size={21} /><h2>Nhạc đi bộ</h2></div>
       {home && <div className="music-source segmented" aria-label="Nguồn nhạc">
         <button aria-pressed={!external} className={!external ? 'selected' : ''} onClick={() => { setExternal(false); setLink(null); }}>Thư viện ({tracks.length})</button>
-        <button aria-pressed={external} className={external ? 'selected' : ''} onClick={() => { audio.current?.pause(); setMessage(''); setExternal(true); }}>Nhạc trẻ · YouTube / Spotify</button>
+        <button aria-pressed={external} className={external ? 'selected' : ''} onClick={() => { audio.current?.pause(); setMessage(''); pendingOwn.current = ''; setExternal(true); }}>Nhạc trẻ · YouTube / Spotify</button>
       </div>}
       {external ? <>
         {link && <div className="stream-player">
@@ -154,16 +188,19 @@ export default function WalkingMusic({ home, online }: { home: boolean; online: 
           {own.length > 0 && <optgroup label="Nhạc của tôi">{own.map(t => <option key={t.file} value={t.file}>{t.title}</option>)}</optgroup>}
           <optgroup label="Nhạc có sẵn">{tracks.map(t => <option key={t.file} value={t.file}>{t.title} · {t.detail}</option>)}</optgroup>
         </select>
+        <button className="icon-btn" aria-label="Bài trước" onClick={() => skip(-1)}><SkipBack size={18} /></button>
         <button className="btn primary" onClick={() => { if (playing) audio.current?.pause(); else play(); }}>
           {playing ? <Pause size={17} /> : <Play size={17} />}{playing ? 'Tạm dừng' : 'Phát nhạc'}
         </button>
         <button className="icon-btn" aria-label="Bài kế tiếp" onClick={() => skip(1)}><SkipForward size={18} /></button>
       </div>
+      <TrackProgress audio={audio} />
+      {home && <label className="checkbox-field"><input type="checkbox" checked={repeatOne} onChange={e => setRepeatOne(e.target.checked)} />Lặp một bài</label>}
       {home && <div className="my-music">
-        <label className="btn outlined import-label"><Upload size={16} />{adding ? 'Đang lưu…' : 'Thêm nhạc từ máy'}<input type="file" multiple disabled={adding} accept="audio/*,.mp3,.m4a,.aac,.wav" onChange={e => {
+        <label className="btn outlined import-label"><Upload size={16} />{adding ? 'Đang lưu…' : 'Thêm nhạc từ máy'}<input type="file" multiple disabled={!libraryReady || adding} accept="audio/*,.mp3,.m4a,.aac,.wav" onChange={e => {
           const files = [...e.currentTarget.files ?? []]; e.currentTarget.value = ''; if (files.length) void add(files);
         }} /></label>
-        {track.blob && <button className="text-btn danger" onClick={() => void removeCurrent()}><Trash2 size={15} />Xóa bài này</button>}
+        {track.blob && <button className="text-btn danger" disabled={adding} onClick={() => void removeCurrent()}><Trash2 size={15} />Xóa bài này</button>}
         <p className="source">Nhạc trong Thư viện phát tiếp khi khóa màn hình và nghe được khi không có mạng. Bài bạn thêm chỉ lưu trên máy này.</p>
       </div>}
       {home && <label className="checkbox-field music-auto"><input type="checkbox" checked={auto} onChange={e => {

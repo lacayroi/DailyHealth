@@ -207,7 +207,12 @@ export default function App() {
     </div>
     <nav className="mobile-nav" aria-label="Điều hướng điện thoại">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><n.icon size={21} strokeWidth={1.7} /><span>{n.label}</span></button>)}</nav>
     <Suspense fallback={null}><CloudPanel data={data} isDemo={!!demo} restore={value => update(() => value)} notify={notify} container={cloudContainer}
-      mergeMovement={history => { if (!demo && !storageError && mergeMovement(real.movement ?? {}, history) !== real.movement) update(d => ({ ...d, movement: mergeMovement(d.movement ?? {}, history) })); }}
+      mergeMovement={history => {
+        if (demo || storageError) return;
+        const current = real.movement ?? {};
+        const movement = mergeMovement(current, history);
+        if (movement !== current) update(d => ({ ...d, movement }));
+      }}
       autoMovement={modal === 'autoMovement'} closeAutoMovement={() => setModal(null)} openAccount={() => { setModal(null); navigate('profile'); }} /></Suspense>
     <button className="help-fab" onClick={() => setModal('emergency')} aria-label="Mở hướng dẫn hỗ trợ khẩn cấp"><Siren size={19} /><span>Hỗ trợ</span></button>
     {toast && <div className="toast" role="status"><CheckCheck size={19} />{toast}<button aria-label="Đóng thông báo" onClick={() => setToast('')}><X size={17} /></button></div>}

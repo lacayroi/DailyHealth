@@ -14,10 +14,12 @@ function store<T>(mode: IDBTransactionMode, run: (songs: IDBObjectStore) => IDBR
     };
   });
 }
-export const loadSongs = async () => (await store<MySong[]>('readonly', s => s.getAll())).sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+export const loadSongs = () => store<MySong[]>('readonly', s => s.getAll());
 export const removeSong = (id: string) => store('readwrite', s => s.delete(id));
-export async function addSong(file: File): Promise<void> {
+export async function addSong(file: File): Promise<MySong> {
   // Copy the bytes: a File picked on iOS may point to a temporary location.
   const blob = new Blob([await file.arrayBuffer()], { type: file.type || 'audio/mpeg' });
-  await store('readwrite', s => s.put({ id: crypto.randomUUID(), title: file.name.replace(/\.[^.]+$/, ''), blob }));
+  const song = { id: crypto.randomUUID(), title: file.name.replace(/\.[^.]+$/, ''), blob };
+  await store('readwrite', s => s.put(song));
+  return song;
 }
