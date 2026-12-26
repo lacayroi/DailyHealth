@@ -20,8 +20,9 @@ const hash = createHash('sha256');
 for (const path of paths) hash.update(await readFile(path));
 const cache = `suckhoe-${hash.digest('hex').slice(0, 12)}`;
 const assets = [base, ...paths.map(p => `${base}${p.slice(5)}`)];
+const tips = JSON.parse(await readFile('src/lib/pushTips.json', 'utf8'));
 const worker = `
-const CACHE = ${JSON.stringify(cache)}, BASE = ${JSON.stringify(base)}, ASSETS = ${JSON.stringify(assets)};
+const CACHE = ${JSON.stringify(cache)}, BASE = ${JSON.stringify(base)}, ASSETS = ${JSON.stringify(assets)}, TIPS = ${JSON.stringify(tips)};
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('suckhoe-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
@@ -56,12 +57,18 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(CACHE).then(cache => cache.match(url.pathname, { ignoreVary: true })).then(cached => cached || fetch(request)));
 });
 self.addEventListener('push', event => {
-  let kind = 'daily';
-  try { const value = event.data.json().kind; if (['medication','daily','weekly','monthly','yearly','environment','test'].includes(value)) kind = value; } catch {}
+  let kind = 'daily', advice = '';
+  try { const payload = event.data.json(), value = payload.kind; if (['medication','daily','weekly','monthly','yearly','environment','test'].includes(value)) kind = value;
+    // Only fixed texts shipped with the app are shown, never text from the message.
+    if (kind === 'environment' && Array.isArray(payload.tips)) {
+      const lines = payload.tips.filter(id => typeof id === 'string' && Object.hasOwn(TIPS, id)).slice(0, 3).map(id => TIPS[id]);
+      if (lines.length) advice = (payload.day === 'tomorrow' ? 'Ngày mai: ' : 'Hôm nay: ') + lines.join(' ');
+    }
+  } catch {}
   const report = ['weekly','monthly','yearly'].includes(kind);
   event.waitUntil(self.registration.showNotification('Sức Khỏe Mỗi Ngày', {
-    body: kind === 'test' ? 'Thông báo thử đã đến thiết bị của bạn.' : report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
-    icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', tag: 'health-reminder',
+    body: advice ? advice : kind === 'test' ? 'Thông báo thử đã đến thiết bị của bạn.' : report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
+    icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', tag: 'health-' + kind,
     data: { url: BASE + (report ? '#reports' : kind === 'medication' ? '#medications' : '#today') }
   }));
 });

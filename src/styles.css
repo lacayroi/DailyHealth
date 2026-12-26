@@ -383,3 +383,14 @@ input::placeholder, textarea::placeholder { color: #697965; }
 .song-row a { min-height: 44px; display: flex; align-items: center; padding: 0 8px; font-size: .8125rem; }
 .my-music { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; }
 .my-music .source { flex-basis: 100%; margin: 4px 0 0; }
+
+.environment-card { margin-bottom: 18px; }
+.environment-setup { display: flex; align-items: center; gap: 14px; padding-block: 14px; }
+.environment-setup p { flex: 1; font-size: .875rem; color: var(--muted); }
+.environment-tips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 24px; }
+.environment-tips li { display: flex; gap: 12px; align-items: flex-start; }
+.environment-tips h3 { font-size: .9375rem; }
+.environment-tips p { font-size: .8125rem; line-height: 1.75; color: var(--muted); }
+.environment-tomorrow { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--muted); }
+@media (max-width: 600px) { .environment-setup { flex-wrap: wrap; } .environment-setup p { flex-basis: 60%; } .environment-setup .btn { width: 100%; } }
+.environment-card .text-btn { white-space: nowrap; }

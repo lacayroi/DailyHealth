@@ -8,6 +8,8 @@ import WalkingMusic from './components/WalkingMusic';
 import { WalkingActivity, ImportActivity, MovementReport } from './components/WalkingActivity';
 import { cloudConfigured } from './lib/cloudConfig';
 import { dailyGuidance, demoData, download, emptyData, id, isAppData, localDate, periodDates, reportCsv, scheduledDoses, STORAGE_KEY, summarize, type AppData, type CheckIn, type Medication, type Profile, type Seizure, type Tab } from './lib/model';
+import EnvironmentCard from './components/EnvironmentCard';
+import { outdoorHour, SHARED_LOCATION, wakingHours } from './lib/environment';
 import { airLabel, CITIES, fetchWeather, weatherLabel, type Weather } from './lib/weather';
 
 const CloudPanel = lazy(() => import('./components/CloudPanel'));
@@ -92,6 +94,10 @@ export default function App() {
     }).finally(() => { clearTimeout(timeout); if (active) setWeatherLoading(false); });
     return () => { active = false; controller.abort(); clearTimeout(timeout); };
   }, [data.location, demo !== null, weatherRefresh]);
+  // An installed app often stays open overnight; do not keep showing yesterday's advice.
+  useEffect(() => {
+    if (weather && online && !document.hidden && now.getTime() - Date.parse(weather.fetchedAt) > 30 * 60000) setWeatherRefresh(v => v + 1);
+  }, [now, weather, online]);
   useEffect(() => {
     if (!foregroundReminders || demo || !('Notification' in window) || Notification.permission !== 'granted') return;
     doses.filter(d => !d.log && now.getTime() >= d.scheduledAt.getTime() && now.getTime() - d.scheduledAt.getTime() < 5 * 60000).forEach(d => {
@@ -117,6 +123,12 @@ export default function App() {
     </div>)}</div>;
   }
 
+  function outdoorAdvice(w: Weather) {
+    const best = outdoorHour(wakingHours(w.forecast, w.sourceTime.slice(0, 10), w.sourceTime));
+    if (!best) return 'Chọn thời điểm và hoạt động phù hợp với sức khỏe của bạn.';
+    return best.time ? `Giờ dễ chịu nhất để ra ngoài hôm nay: khoảng ${best.time}.` : 'Từ giờ đến tối chưa có lúc nào thật thuận lợi để vận động ngoài trời. Bạn có thể tập nhẹ trong nhà.';
+  }
+
   function weatherCard() {
     return <article className="weather card">
       <div className="card-heading"><h2><CloudSun size={18} /> Thời tiết & môi trường</h2><button className="icon-btn" aria-label="Chọn vị trí thời tiết" onClick={() => setModal('location')}><MapPin size={18} /></button></div>
@@ -124,7 +136,7 @@ export default function App() {
       : weather ? <><div className="weather-location"><MapPin size={14} />{data.location?.name}<button className="icon-btn" onClick={() => setWeatherRefresh(v => v + 1)} aria-label="Tải lại thời tiết"><RefreshCw size={14} /></button></div>
         <div className="weather-main"><div><strong>{Math.round(weather.temperature)}<span>°</span></strong><p>{weatherLabel(weather.code)} · Cảm giác {Math.round(weather.feelsLike)}°</p></div><CloudSun className="weather-sun" size={78} strokeWidth={1.2} /></div>
         <div className="weather-details"><span><Droplets size={15} /> {weather.humidity}%</span><span><Wind size={15} /> {weather.aqi === null ? 'AQI chưa có' : `US AQI ${weather.aqi}`}</span><span><Sun size={15} /> UV {number(weather.uv)}</span></div>
-        <div className="weather-tip"><Leaf size={17} /><p>{weather.feelsLike >= 35 ? 'Nhiệt độ cảm nhận cao. Ưu tiên nơi mát, tránh gắng sức ngoài trời lúc nóng.' : weather.aqi !== null && weather.aqi > 100 ? 'Chất lượng không khí kém với nhóm nhạy cảm. Cân nhắc giảm hoạt động ngoài trời.' : 'Chọn thời điểm và hoạt động phù hợp với sức khỏe của bạn.'}</p></div>
+        <div className="weather-tip"><Leaf size={17} /><p>{outdoorAdvice(weather)}</p></div>
         <p className="source"><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo / CAMS</a> · {new Date(weather.fetchedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · {airLabel(weather.aqi)}</p>
         {data.location && Date.now() - Date.parse(data.location.updatedAt) > 86400000 && <p className="source">Vị trí lưu từ {new Date(data.location.updatedAt).toLocaleDateString('vi-VN')}. Hãy cập nhật nếu đã di chuyển.</p>}
       </> : <div className="weather-empty"><div className="weather-illustration"><Sun size={64} strokeWidth={1.2} /><CloudSun size={76} strokeWidth={1.1} /></div><h3>{weatherLoading ? 'Đang xem bầu trời nơi bạn…' : 'Một ngày phù hợp với bạn'}</h3><p>{weatherError || 'Chọn nơi ở để nhận thời tiết và gợi ý sinh hoạt theo khu vực.'}</p><button className="btn soft" onClick={() => weatherError ? setWeatherRefresh(v => v + 1) : setModal('location')} disabled={weatherLoading}>{weatherError ? <RefreshCw size={16} /> : <MapPin size={16} />}{weatherLoading ? 'Đang tải…' : weatherError ? 'Thử tải lại' : 'Chọn vị trí'}</button></div>}
@@ -151,6 +163,7 @@ export default function App() {
           <div><p className="eyebrow">{fullDate()}</p><h1>Chào {data.profile.name ? data.profile.name.split(' ').slice(-1)[0] : 'bạn'}<span className="greeting-mark" aria-hidden="true"><Sun size={24} strokeWidth={1.5} /></span></h1><p>Một chút quan tâm, mỗi ngày.</p></div>
           <button className="btn outlined today-journal" onClick={() => navigate('journal')}><BookOpen size={17} />Xem nhật ký</button>
         </div>
+        {demo ? null : <EnvironmentCard weather={weather} hasLocation={!!data.location} chooseLocation={() => setModal('location')} openReminders={() => navigate('profile')} />}
       </>}
       <div className={tab === 'today' ? 'walking-grid' : 'music-away'}>
         <WalkingMusic home={tab === 'today'} online={online} />
@@ -251,7 +264,7 @@ function ProfileForm({ profile, save }: { profile: Profile; save: (p: Profile) =
 function LocationForm({ current, save, clear }: { current?: string; save: (l: NonNullable<AppData['location']>) => void; clear: () => void }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [city, setCity] = useState(CITIES.findIndex(c => c.name === current) >= 0 ? CITIES.findIndex(c => c.name === current) : 0);
-  return <div className="form-stack"><p className="muted">Chọn thành phố hoặc chia sẻ vị trí khi cần. App không theo dõi GPS khi đóng.</p><button className="btn outlined full-width" disabled={busy} onClick={() => { if (!navigator.geolocation) { setError('Thiết bị chưa hỗ trợ vị trí. Hãy chọn thành phố bên dưới.'); return; } setBusy(true); setError(''); navigator.geolocation.getCurrentPosition(p => { setBusy(false); save({ name: 'Vị trí đã chia sẻ', latitude: Math.round(p.coords.latitude * 100) / 100, longitude: Math.round(p.coords.longitude * 100) / 100, updatedAt: new Date().toISOString() }); }, () => { setBusy(false); setError('Không lấy được vị trí. Hãy cấp quyền hoặc chọn thành phố bên dưới.'); }, { timeout: 10000, maximumAge: 300000, enableHighAccuracy: false }); }}><MapPin size={17} />{busy ? 'Đang xác định vị trí…' : 'Dùng vị trí hiện tại'}</button>{error && <p className="form-error" role="alert">{error}</p>}<div className="or-divider">hoặc chọn thành phố</div><Field label="Thành phố"><select value={city} onChange={e => setCity(Number(e.target.value))}>{CITIES.map((c, i) => <option key={c.name} value={i}>{c.name}</option>)}</select></Field><button className="btn primary full-width" onClick={() => save({ ...CITIES[city], updatedAt: new Date().toISOString() })}>Lưu khu vực thời tiết</button>{current && <button className="text-btn danger" onClick={clear}>Xóa vị trí đã lưu</button>}<p className="source">Dữ liệu thời tiết/AQI là ước tính theo khu vực, không phải cảm biến trên người và không dự báo cơn động kinh.</p></div>;
+  return <div className="form-stack"><p className="muted">Chọn thành phố hoặc chia sẻ vị trí khi cần. App không theo dõi GPS khi đóng.</p><button className="btn outlined full-width" disabled={busy} onClick={() => { if (!navigator.geolocation) { setError('Thiết bị chưa hỗ trợ vị trí. Hãy chọn thành phố bên dưới.'); return; } setBusy(true); setError(''); navigator.geolocation.getCurrentPosition(p => { setBusy(false); save({ name: SHARED_LOCATION, latitude: Math.round(p.coords.latitude * 100) / 100, longitude: Math.round(p.coords.longitude * 100) / 100, updatedAt: new Date().toISOString() }); }, () => { setBusy(false); setError('Không lấy được vị trí. Hãy cấp quyền hoặc chọn thành phố bên dưới.'); }, { timeout: 10000, maximumAge: 300000, enableHighAccuracy: false }); }}><MapPin size={17} />{busy ? 'Đang xác định vị trí…' : 'Dùng vị trí hiện tại'}</button>{error && <p className="form-error" role="alert">{error}</p>}<div className="or-divider">hoặc chọn thành phố</div><Field label="Thành phố"><select value={city} onChange={e => setCity(Number(e.target.value))}>{CITIES.map((c, i) => <option key={c.name} value={i}>{c.name}</option>)}</select></Field><button className="btn primary full-width" onClick={() => save({ ...CITIES[city], updatedAt: new Date().toISOString() })}>Lưu khu vực thời tiết</button>{current && <button className="text-btn danger" onClick={clear}>Xóa vị trí đã lưu</button>}<p className="source">Dữ liệu thời tiết/AQI là ước tính theo khu vực, không phải cảm biến trên người và không dự báo cơn động kinh.</p></div>;
 }
 function SleepChart({ data, days, compact = false }: { data: AppData; days: number; compact?: boolean }) {
   const dates = periodDates(days), group = days > 30 ? Math.ceil(days / 12) : 1;

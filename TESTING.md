@@ -14,6 +14,7 @@ Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên 
 | Thời tiết | Chọn thành phố hoặc cấp quyền vị trí; thử từ chối quyền | Có dữ liệu/nguồn/thời điểm hoặc báo lỗi và cho chọn thành phố |
 | Báo cáo | Đổi Tuần/Tháng/Quý/Năm, Xuất CSV và In/lưu PDF | Số liệu thay đổi đúng khoảng; tải được báo cáo |
 | Sao lưu | Tải JSON, sửa hồ sơ, khôi phục JSON đã tải | Sau xác nhận, dữ liệu trở lại bản sao; tệp không hợp lệ bị từ chối |
+| Nhắc theo thời tiết | Chọn thành phố, xem thẻ đầu trang Hôm nay; bật nhắc nền có mục Thời tiết mỗi ngày | Gợi ý khớp số liệu; thông báo đến vào giờ đã chọn nếu có điều cần lưu ý |
 | Ngoại tuyến | Tải app xong, tắt mạng, đóng/mở lại, ghi nhật ký | Mở và ghi được; thời tiết cần mạng |
 | Vận động tự động | Đặt lịch chạy hằng ngày cho Phím tắt iPhone và Garmin, đồng bộ đồng hồ khi Connect đang mở, rồi đóng DailyHealth đến sau giờ hẹn | Khi mở lại, thời điểm nhận khớp lần chạy và từng chỉ số khớp nguồn ghi trong Sức khỏe. Khi để DailyHealth mở, số mới xuất hiện trong vòng 5 phút |
 | Nhạc thư viện | Phát ngoại tuyến, tua, chuyển bài rồi bật Lặp một bài và mở lại app | Thanh tua đổi vị trí phát, danh sách tự chuyển bài và chế độ lặp được ghi nhớ |
@@ -48,6 +49,6 @@ npx playwright install chromium
 VITE_BASE_PATH=/DailyHealth/ E2E_CLOUD=1 npm run test:e2e
 ```
 
-CI chạy 41 kiểm thử logic/PostgreSQL cục bộ và 26 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
+CI chạy 51 kiểm thử logic/PostgreSQL cục bộ và 28 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
 
 Nếu gặp lỗi, tạo [issue](https://github.com/lacayroi/DailyHealth/issues/new) kèm dòng máy, phiên bản hệ điều hành/trình duyệt, bước tái hiện và kết quả mong đợi. Che tên thuốc, thông tin cá nhân và nhật ký sức khỏe trước khi đính kèm ảnh hoặc tệp.

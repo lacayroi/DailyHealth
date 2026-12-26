@@ -28,6 +28,14 @@ export function scheduledCandidates(data: AppData, settings: ReminderSettings, n
   }
   return [...jobs].map(([key, kind]) => ({ key, kind }));
 }
+/** Local date when the daily weather bulletin is due, with the same recovery window as other reminders. */
+export function environmentDue(timezone: string, digestTime: string, now = new Date()) {
+  for (let ago = 0; ago < 6; ago++) {
+    const slot = zonedParts(new Date(now.getTime() - ago * 60000), timezone);
+    if (slot.time === digestTime.slice(0, 5)) return slot.date;
+  }
+  return null;
+}
 export function allowedPushEndpoint(endpoint: string) {
   try {
     const url = new URL(endpoint);

@@ -116,6 +116,6 @@ Không phát hành phần nhắc nền là “đã kiểm thử” trước khi 
 - Xóa subscription trả 404/410, hạn chế endpoint đến các nhà cung cấp Web Push đã liệt kê. Không gửi request tới URL tùy ý từ dữ liệu người dùng.
 - Thông báo khóa màn hình không chứa tên bệnh, thuốc, lịch sử cơn hoặc dữ liệu vị trí. Mở thông báo đi đến trang tương ứng.
 - Tổng kết tuần thứ Hai, tháng ngày 1, năm 01/01 theo giờ đã chọn. Nội dung chi tiết nằm trong báo cáo của app; push chỉ là lời nhắc mở app.
-- Lưu ý môi trường là lựa chọn riêng, tối đa 1 lần/ngày, kiểm tra mỗi 30 phút và chỉ dùng vị trí cập nhật trong 48 giờ. Ngưỡng tiện ích: cảm nhận từ 35°C hoặc US AQI >100; đây không phải ngưỡng y khoa/dự báo cơn. Không có dữ liệu thì không báo “an toàn”.
+- Nhắc thời tiết là lựa chọn riêng, tối đa 1 lần/ngày, gửi vào giờ bản tin đã chọn và chỉ khi có điều cần lưu ý. Trước 18:00 dùng dự báo phần còn lại của hôm nay, từ 18:00 dùng dự báo ngày mai. Thành phố đã chọn không hết hạn; vị trí GPS đã chia sẻ chỉ dùng trong 48 giờ. Payload chỉ chứa mã gợi ý; service worker đổi mã thành câu cố định trong `src/lib/pushTips.json`. Ngưỡng nằm trong `src/lib/environment.ts` (dùng chung cho app và hàm), là ngưỡng tiện ích, không phải ngưỡng y khoa/dự báo cơn. Không có dữ liệu thì không báo “an toàn”.
 - Job không chứa nội dung hồ sơ và được dọn sau 35 ngày. Có thể tắt nhắc trên mọi thiết bị trong app. Quy trình xóa dữ liệu máy chủ/sao lưu cần chính sách vận hành riêng.
 - Mức thử nghiệm: tối đa 1.000 tài khoản bật nhắc; hàm cần chia tải/hàng đợi và lấy thời tiết theo nhóm vị trí trước khi tăng quy mô.

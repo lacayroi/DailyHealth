@@ -2,7 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // @deno-types="npm:@types/web-push@3.6.4"
 import webpush from 'npm:web-push@3.6.7';
 import { isAppData } from '../../../src/lib/model.ts';
-import { allowedPushEndpoint, scheduledCandidates, zonedParts } from '../_shared/schedule.ts';
+import { airUrl, bulletin, forecastUrl, hourlyForecast, locationUsable } from '../../../src/lib/environment.ts';
+import { allowedPushEndpoint, environmentDue, scheduledCandidates } from '../_shared/schedule.ts';
 
 // Cron only. The browser never calls this endpoint or receives these secrets.
 Deno.serve(async request => {
@@ -33,18 +34,17 @@ Deno.serve(async request => {
         if (recordError || subError) { failed++; continue; }
         if (!record || !isAppData(record.state) || !subscriptions?.length) continue;
         const state = record.state;
-        let jobs;
-        try { jobs = scheduledCandidates(state, setting, now); } catch { failed++; continue; }
-        // Environment checks are opt-in, at most one notice/day, with a recent saved location.
-        if (setting.environment_enabled && now.getUTCMinutes() % 30 === 0 && state.location && now.getTime() - Date.parse(state.location.updatedAt) <= 48 * 3600000) {
+        let jobs: { key: string; kind: string; day?: string; tips?: string[] }[], due: string | null;
+        try { jobs = scheduledCandidates(state, setting, now); due = environmentDue(state.profile.timezone, setting.digest_time, now); } catch { failed++; continue; }
+        // Weather advice is opt-in, once a day at the chosen time, and only sent when there is something to act on.
+        if (setting.environment_enabled && due && state.location && locationUsable(state.location, now)) {
           try {
-            const { latitude, longitude } = state.location;
-            const [weather, air] = await Promise.all([
-              fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=apparent_temperature`, { signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : null),
-              fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`, { signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : null),
-            ]);
-            if ((Number.isFinite(weather?.current?.apparent_temperature) && weather.current.apparent_temperature >= 35) || (Number.isFinite(air?.current?.us_aqi) && air.current.us_aqi > 100))
-              jobs.push({ key: `environment|${zonedParts(now, state.profile.timezone).date}`, kind: 'environment' });
+            const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+            const [weather, air] = await Promise.all([get(forecastUrl(state.location)), get(airUrl(state.location))]);
+            if (typeof weather?.current?.time === 'string') {
+              const { day, tips } = bulletin(hourlyForecast(weather, air), weather.current.time);
+              if (tips.length) jobs.push({ key: `environment|${due}`, kind: 'environment', day, tips });
+            }
           } catch { /* Unknown weather does not become a health alert. */ }
         }
         for (const job of jobs) {
@@ -55,8 +55,8 @@ Deno.serve(async request => {
           for (const sub of subscriptions) {
             if (!allowedPushEndpoint(sub.endpoint)) continue;
             try {
-              // The service worker deliberately displays a generic, private notification.
-              await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({ kind: job.kind }), { TTL: 300, urgency: 'normal', timeout: 8000 });
+              // Only tip ids are sent; the service worker maps them to fixed texts. No health, drug or location data.
+              await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({ kind: job.kind, day: job.day, tips: job.tips }), { TTL: 300, urgency: 'normal', timeout: 8000 });
               success = true;
             } catch (error) {
               const status = (error as { statusCode?: number }).statusCode;
