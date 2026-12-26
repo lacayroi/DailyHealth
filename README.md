@@ -46,7 +46,7 @@ npm run dev
 - Nhật ký theo ngày, giấc ngủ có trạng thái chưa rõ, tâm trạng, căng thẳng, vận động; ghi cơn/dấu hiệu kèm thời điểm, thời lượng và bối cảnh.
 - Báo cáo 7/30/90/365 ngày, mức đầy đủ nhật ký, tỷ lệ liều đã xác nhận, CSV và in/lưu PDF qua trình duyệt. Cơn/dấu hiệu là số lần được nhập, không phải số cơn được thiết bị tự phát hiện.
 - **Thời tiết nhắc bạn:** gợi ý giữ ấm, đeo khẩu trang, mang ô, chống nắng, uống nước, tránh dông, mặc nhiều lớp, trời nồm/khô/âm u; xem trước ngày mai và giờ dễ chịu để ra ngoài. Có thể nhận qua nhắc nền mỗi ngày.
-- **Chuẩn bị & theo dõi:** đếm số thuốc còn lại và nhắc khi còn khoảng 7 ngày; nhắc tái khám trong 7 ngày tới; bấm giờ cơn với cảnh báo ở phút thứ 5; ghi bối cảnh cơn, khó chịu/tác dụng phụ và tổng hợp trong báo cáo, CSV. Chỉ đếm dữ liệu đã nhập, không suy ra nguyên nhân.
+- **Chuẩn bị & theo dõi:** đếm số thuốc còn lại và nhắc khi còn khoảng 7 ngày; nhắc tái khám trong 7 ngày tới; cả hai có thông báo nền khi đã bật; bấm giờ cơn với cảnh báo ở phút thứ 5; ghi bối cảnh cơn, khó chịu/tác dụng phụ và tổng hợp trong báo cáo, CSV. Chỉ đếm dữ liệu đã nhập, không suy ra nguyên nhân.
 - Thời tiết thực từ Open-Meteo và US AQI từ CAMS qua Open-Meteo theo thành phố hoặc tọa độ làm tròn, hiển thị nguồn và thời điểm tải. Lỗi thời tiết không trở thành số 0 hay thông tin an toàn giả.
 - Kế hoạch hôm nay từ mục tiêu ngủ và lịch thuốc; thư viện hướng dẫn có nguồn. Không dự đoán cơn, chẩn đoán hoặc đổi liều.
 - Dữ liệu mẫu tách khỏi hồ sơ thật, JSON sao lưu/khôi phục có kiểm tra cấu trúc, xóa cục bộ có xác nhận.

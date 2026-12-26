@@ -58,7 +58,9 @@ self.addEventListener('fetch', event => {
 });
 self.addEventListener('push', event => {
   let kind = 'daily', advice = '';
-  try { const payload = event.data.json(), value = payload.kind; if (['medication','daily','weekly','monthly','yearly','environment','test'].includes(value)) kind = value;
+  try { const payload = event.data.json(), value = payload.kind; if (['medication','daily','weekly','monthly','yearly','environment','refill','appointment','test'].includes(value)) kind = value;
+    if (kind === 'refill') advice = 'Có thuốc sắp hết theo lịch của bạn. Mở app để đếm lại và chuẩn bị sớm.';
+    if (kind === 'appointment') advice = payload.day === 'today' ? 'Hôm nay bạn có lịch tái khám. Mở app để chuẩn bị.' : payload.day === 'tomorrow' ? 'Ngày mai bạn có lịch tái khám. Mở app để chuẩn bị.' : 'Bạn có lịch tái khám trong tuần tới. Mở app để chuẩn bị.';
     // Only fixed texts shipped with the app are shown, never text from the message.
     if (kind === 'environment' && Array.isArray(payload.tips)) {
       const lines = payload.tips.filter(id => typeof id === 'string' && Object.hasOwn(TIPS, id)).slice(0, 3).map(id => TIPS[id]);
@@ -69,7 +71,7 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification('Sức Khỏe Mỗi Ngày', {
     body: advice ? advice : kind === 'test' ? 'Thông báo thử đã đến thiết bị của bạn.' : report ? 'Đến lúc nhìn lại những ghi nhận của bạn. Mở app để xem báo cáo.' : 'Bạn có lời nhắc sức khỏe. Mở app để xem thông tin.',
     icon: BASE + 'icons/icon-192.png', badge: BASE + 'icons/icon-192.png', tag: 'health-' + kind,
-    data: { url: BASE + (report ? '#reports' : kind === 'medication' ? '#medications' : '#today') }
+    data: { url: BASE + (report ? '#reports' : kind === 'medication' || kind === 'refill' ? '#medications' : '#today') }
   }));
 });
 self.addEventListener('notificationclick', event => {

@@ -1,4 +1,4 @@
-import type { AppData, Medication } from './model';
+import type { AppData, Medication } from './model.ts';
 
 export const SEIZURE_CONTEXTS = ['Quên hoặc trễ thuốc', 'Đổi thuốc gần đây', 'Thiếu ngủ', 'Căng thẳng', 'Đang ốm hoặc sốt', 'Uống rượu bia', 'Bỏ bữa', 'Ánh sáng nhấp nháy', 'Kỳ kinh nguyệt'];
 export const SEIZURE_STATES = ['Đang thức', 'Đang ngủ', 'Vừa thức dậy'];

@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { isAppData } from '../../../src/lib/model.ts';
 import { airUrl, bulletin, forecastUrl, hourlyForecast, locationUsable } from '../../../src/lib/environment.ts';
-import { allowedPushEndpoint, environmentDue, scheduledCandidates } from '../_shared/schedule.ts';
+import { allowedPushEndpoint, environmentDue, scheduledCandidates, type ReminderJob } from '../_shared/schedule.ts';
 
 // Cron only. The browser never calls this endpoint or receives these secrets.
 Deno.serve(async request => {
@@ -34,7 +34,7 @@ Deno.serve(async request => {
         if (recordError || subError) { failed++; continue; }
         if (!record || !isAppData(record.state) || !subscriptions?.length) continue;
         const state = record.state;
-        let jobs: { key: string; kind: string; day?: string; tips?: string[] }[], due: string | null;
+        let jobs: ReminderJob[], due: string | null;
         try { jobs = scheduledCandidates(state, setting, now); due = environmentDue(state.profile.timezone, setting.digest_time, now); } catch { failed++; continue; }
         // Weather advice is opt-in, once a day at the chosen time, and only sent when there is something to act on.
         if (setting.environment_enabled && due && state.location && locationUsable(state.location, now)) {
@@ -56,7 +56,7 @@ Deno.serve(async request => {
             if (!allowedPushEndpoint(sub.endpoint)) continue;
             try {
               // Only tip ids are sent; the service worker maps them to fixed texts. No health, drug or location data.
-              await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({ kind: job.kind, day: job.day, tips: job.tips }), { TTL: 300, urgency: 'normal', timeout: 8000 });
+              await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify({ kind: job.kind, day: job.day, tips: job.tips }), { TTL: ['refill', 'appointment'].includes(job.kind) ? 6 * 3600 : 300, urgency: 'normal', timeout: 8000 });
               success = true;
             } catch (error) {
               const status = (error as { statusCode?: number }).statusCode;
