@@ -31,7 +31,7 @@ Không dùng lịch giả để quyết định uống thuốc thật. Xóa dữ
 ## Tài khoản và nhắc nền đã cấu hình
 
 1. Gmail SMTP và mẫu email OTP đã được áp dụng. Vào **Hồ sơ → Tài khoản & sao lưu**, nhập email muốn đăng nhập, bấm **Gửi email đăng nhập**. Kiểm tra hộp thư và Spam, chọn **Đăng nhập bằng mã trong email**, nhập mã 8 chữ số ngay trong app đã cài và xác nhận. Mã có hiệu lực 30 phút; Auth giới hạn 30 email/giờ. Nếu dùng liên kết, mở trên cùng trình duyệt đã yêu cầu.
-2. Bật **Đồng bộ khi app đang mở**, chờ “Đã đồng bộ với tài khoản”. Chuyển sang Lịch thuốc, sửa lịch thử rồi về Hồ sơ: đồng bộ vẫn hoạt động.
+2. Bật **Đồng bộ khi app đang mở**, chờ “Đã đồng bộ với tài khoản”. Chuyển sang Lịch thuốc, sửa lịch thử rồi về Hồ sơ: đồng bộ vẫn hoạt động. Đóng hẳn app rồi mở lại: đồng bộ tự tiếp tục.
 3. Chọn loại nhắc và giờ bản tin, bấm **Bật nhắc nền**, cấp quyền thông báo. iPhone cần cài lên Home Screen và mở app đã cài để thao tác.
 4. Bấm **Gửi thông báo thử**. Dịch vụ nhận yêu cầu chưa đồng nghĩa máy đã hiển thị; kiểm tra vùng thông báo của điện thoại. Giới hạn một lần được chấp nhận mỗi phút trên mỗi thiết bị.
 5. Đặt lịch thuốc giả sắp tới, chờ đồng bộ, đóng app rồi chờ thông báo. Kiểm tra thêm khi màn hình khóa, chế độ tập trung, mất mạng và khi tắt nhắc.
@@ -52,6 +52,6 @@ npx playwright install chromium
 VITE_BASE_PATH=/DailyHealth/ E2E_CLOUD=1 npm run test:e2e
 ```
 
-CI chạy 60 kiểm thử logic/PostgreSQL cục bộ và 32 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
+CI chạy 64 kiểm thử logic/PostgreSQL cục bộ và 36 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
 
 Nếu gặp lỗi, tạo [issue](https://github.com/lacayroi/DailyHealth/issues/new) kèm dòng máy, phiên bản hệ điều hành/trình duyệt, bước tái hiện và kết quả mong đợi. Che tên thuốc, thông tin cá nhân và nhật ký sức khỏe trước khi đính kèm ảnh hoặc tệp.

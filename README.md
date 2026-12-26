@@ -92,7 +92,7 @@ Giao diện nhắc nền không được quảng cáo là đã hoạt động kh
 - Nội dung chuyên môn cần bác sĩ rà soát cho nhóm người dùng cụ thể; hiện chỉ dựa trên nguồn y tế được liên kết trong app. Không cá nhân hóa điều trị.
 - Bản tin hiện dùng quy tắc đơn giản, không dùng mô hình dự báo hay LLM.
 - Đã kiểm tra phân quyền trên Supabase thật bằng hai tài khoản tạm. Trước phát hành rộng cần hoàn thiện quy trình quyền truy cập, khôi phục, lưu giữ/xóa và sao lưu máy chủ cho dữ liệu sức khỏe thật.
-- Đồng bộ trong phiên đang mở; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
+- Đồng bộ khi app đang mở; thiết bị nhớ lựa chọn cho các lần mở sau và tạm dừng nếu tài khoản có thay đổi từ thiết bị khác. Tắt đồng bộ, đăng xuất hoặc xóa hồ sơ trên thiết bị sẽ bỏ lựa chọn này; nhắc nền dựa trên hồ sơ đã đồng bộ gần nhất. Thay đổi ở thiết bị chưa đồng bộ không được máy chủ biết.
 - Khi đổi múi giờ điện thoại, rà soát giờ thuốc với đội ngũ điều trị và lưu lại hồ sơ trước khi bật lại nhắc nền. Không tự chuyển đổi phác đồ khi đi xa.
 - Dữ liệu đồng hồ đến từ Phím tắt iPhone hoặc bản xuất Apple Health, không kết nối thẳng với Garmin. App không phát hiện cơn/té ngã tự động, không tự gọi cấp cứu hoặc nhắn người thân.
 - Worker nhắc nền hiện giới hạn 1.000 tài khoản bật nhắc mỗi lần chạy. Cần hàng đợi, chia tải và giám sát trước mở rộng.
