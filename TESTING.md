@@ -20,6 +20,8 @@ Mở [DailyHealth](https://lacayroi.github.io/DailyHealth/) bằng Chrome trên 
 | Nhạc thư viện | Phát ngoại tuyến, tua, chuyển bài rồi bật Lặp một bài và mở lại app | Thanh tua đổi vị trí phát, danh sách tự chuyển bài và chế độ lặp được ghi nhớ |
 | Nhạc trẻ | Chọn một bài trong Nhạc trẻ · YouTube / Spotify | Bài phát trong app, hết bài chuyển bài kế tiếp |
 | Dữ liệu mẫu | Vào chế độ minh họa, sửa dữ liệu mẫu rồi Về hồ sơ thật | Hồ sơ thật giữ nguyên |
+| Số thuốc còn lại | Lịch thuốc → Theo dõi số thuốc còn lại, nhập số nhỏ, xác nhận một liều | Số viên giảm; trang Hôm nay nhắc khi còn khoảng 7 ngày |
+| Bấm giờ cơn | Hỗ trợ → Bấm giờ cơn, đóng rồi mở lại, bấm dừng và ghi nhận | Đồng hồ vẫn chạy; giờ và thời lượng được điền sẵn |
 | Hỗ trợ | Mở nút Hỗ trợ, xem liên hệ đã cấu hình | Hiện hướng dẫn; không tự gọi hay nhắn tin |
 | Nhắc trong phiên mở | Cho phép thông báo, đặt một giờ thuốc giả sắp tới, giữ app mở | Có lời nhắc nếu trình duyệt và thiết bị cho phép |
 
@@ -49,6 +51,6 @@ npx playwright install chromium
 VITE_BASE_PATH=/DailyHealth/ E2E_CLOUD=1 npm run test:e2e
 ```
 
-CI chạy 51 kiểm thử logic/PostgreSQL cục bộ và 28 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
+CI chạy 56 kiểm thử logic/PostgreSQL cục bộ và 32 kiểm thử trình duyệt khi bật cấu hình cloud. Test cloud dùng phiên và API giả trong trình duyệt, không tạo tài khoản thật. `npm run check:supabase` kiểm tra dịch vụ thật bằng hai tài khoản tạm, không gửi email/push và xóa tài khoản sau kiểm tra. Dữ liệu thời tiết trong kiểm thử được mô phỏng để có thể kiểm tra cả thành công và lỗi; hãy kiểm tra kết nối thật bằng mục Thời tiết ở trên.
 
 Nếu gặp lỗi, tạo [issue](https://github.com/lacayroi/DailyHealth/issues/new) kèm dòng máy, phiên bản hệ điều hành/trình duyệt, bước tái hiện và kết quả mong đợi. Che tên thuốc, thông tin cá nhân và nhật ký sức khỏe trước khi đính kèm ảnh hoặc tệp.

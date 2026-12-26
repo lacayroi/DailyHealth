@@ -394,3 +394,33 @@ input::placeholder, textarea::placeholder { color: #697965; }
 .environment-tomorrow { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--muted); }
 @media (max-width: 600px) { .environment-setup { flex-wrap: wrap; } .environment-setup p { flex-basis: 60%; } .environment-setup .btn { width: 100%; } }
 .environment-card .text-btn { white-space: nowrap; }
+
+.care-notices { margin-bottom: 18px; display: grid; gap: 16px; }
+.care-notice { display: flex; align-items: center; gap: 12px; }
+.care-notice>div { flex: 1; min-width: 0; }
+.care-notice h3 { font-size: .9375rem; overflow-wrap: anywhere; }
+.care-notice p { font-size: .8125rem; color: var(--muted); }
+.care-notice .text-btn { white-space: nowrap; }
+.stock-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.choice-chips { border: 0; margin: 0; padding: 0; min-width: 0; }
+.choice-chips legend { font-size: .875rem; padding: 0; margin-bottom: 8px; }
+.choice-chips>div { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-chips label { position: relative; cursor: pointer; }
+.choice-chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice-chips span { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; font-size: .8125rem; }
+.choice-chips input:checked+span { background: var(--green); border-color: var(--green); color: #fff; }
+.choice-chips input:focus-visible+span { outline: 3px solid #82bda7; outline-offset: 2px; }
+[data-theme="dark"] .choice-chips input:checked+span { color: #133524; }
+.emergency-intro+.btn, .seizure-timer { margin-top: 14px; }
+.seizure-timer { border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; display: grid; gap: 8px; }
+.seizure-timer .button-row { justify-content: center; }
+.timer-value { font-size: 2.75rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.seizure-timer.urgent { background: #b3261e; border-color: #b3261e; color: #fff; }
+.care-report { margin-bottom: 18px; }
+.care-report h3 { font-size: .9375rem; margin: 8px 0; }
+.care-report ul { list-style: none; margin: 0; padding: 0; }
+.care-report li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.care-report .source { margin-top: 10px; }
+@media (max-width: 600px) { .care-notice { flex-wrap: wrap; } .care-notice>div { flex-basis: calc(100% - 52px); } .care-notice .text-btn { margin-left: 52px; } }
+.btn.timer-call { background: #fff; color: #b3261e; font-weight: 700; }
+.seizure-timer.urgent .btn.primary { background: transparent; border: 1px solid #fff; color: #fff; }

@@ -9,13 +9,16 @@ export interface Profile {
 export interface Medication {
   id: string; name: string; dose: string; times: string[];
   startDate: string; archivedAt?: string;
+  stock?: { count: number; perDose: number; updatedAt: string };
 }
 export interface CheckIn {
   date: string; sleep: number | null; mood: number; stress: number;
   exercise: number; notes: string; seizureFree: boolean;
+  symptoms?: string[];
 }
 export interface Seizure {
   id: string; occurredAt: string; duration: number | null; kind: string; notes: string;
+  contexts?: string[]; state?: string;
 }
 export interface Location { name: string; latitude: number; longitude: number; updatedAt: string; }
 export interface AppData {
@@ -92,14 +95,16 @@ export function isAppData(raw: unknown): raw is AppData {
   if (!raw || typeof raw !== 'object') return false;
   const d = raw as AppData;
   const str = (v: unknown) => typeof v === 'string';
+  const labels = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(str));
+  const stock = (s: Medication['stock']) => s === undefined || (!!s && Number.isFinite(s.count) && s.count >= 0 && Number.isFinite(s.perDose) && s.perDose > 0 && Number.isFinite(Date.parse(s.updatedAt)));
   return d.version === 1 && (d.movement === undefined || validMovement(d.movement)) && !!d.profile && str(d.profile.name) && str(d.profile.condition)
     && typeof d.profile.sleepGoal === 'number' && d.profile.sleepGoal >= 1 && d.profile.sleepGoal <= 16
     && str(d.profile.timezone) && str(d.profile.bedtime) && str(d.profile.emergencyNumber)
     && str(d.profile.emergencyName) && str(d.profile.emergencyPhone) && str(d.profile.carePlan) && str(d.profile.nextAppointment)
-    && Array.isArray(d.medications) && d.medications.every(m => str(m.id) && str(m.name) && str(m.dose) && /^\d{4}-\d{2}-\d{2}$/.test(m.startDate) && Array.isArray(m.times) && m.times.every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))
+    && Array.isArray(d.medications) && d.medications.every(m => str(m.id) && str(m.name) && str(m.dose) && /^\d{4}-\d{2}-\d{2}$/.test(m.startDate) && Array.isArray(m.times) && m.times.every(t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) && stock(m.stock))
     && !!d.doses && typeof d.doses === 'object' && !Array.isArray(d.doses) && Object.values(d.doses).every(l => !!l && ['taken', 'skipped'].includes(l.status) && str(l.recordedAt))
-    && Array.isArray(d.checkIns) && d.checkIns.every(c => str(c.date) && (c.sleep === null || (Number.isFinite(c.sleep) && c.sleep >= 0 && c.sleep <= 24)) && Number.isFinite(c.mood) && Number.isFinite(c.stress) && Number.isFinite(c.exercise) && str(c.notes) && typeof c.seizureFree === 'boolean')
-    && Array.isArray(d.seizures) && d.seizures.every(s => str(s.id) && Number.isFinite(Date.parse(s.occurredAt)) && (s.duration === null || (Number.isFinite(s.duration) && s.duration >= 0)) && str(s.kind) && str(s.notes))
+    && Array.isArray(d.checkIns) && d.checkIns.every(c => str(c.date) && (c.sleep === null || (Number.isFinite(c.sleep) && c.sleep >= 0 && c.sleep <= 24)) && Number.isFinite(c.mood) && Number.isFinite(c.stress) && Number.isFinite(c.exercise) && str(c.notes) && typeof c.seizureFree === 'boolean' && labels(c.symptoms))
+    && Array.isArray(d.seizures) && d.seizures.every(s => str(s.id) && Number.isFinite(Date.parse(s.occurredAt)) && (s.duration === null || (Number.isFinite(s.duration) && s.duration >= 0)) && str(s.kind) && str(s.notes) && labels(s.contexts) && (s.state === undefined || str(s.state)))
     && (d.location === null || (!!d.location && str(d.location.name) && str(d.location.updatedAt) && Number.isFinite(d.location.latitude) && Number.isFinite(d.location.longitude) && Math.abs(d.location.latitude) <= 90 && Math.abs(d.location.longitude) <= 180));
 }
 export function download(filename: string, content: string, type = 'application/json') {
@@ -108,14 +113,15 @@ export function download(filename: string, content: string, type = 'application/
 }
 export function reportCsv(data: AppData, days: number) {
   const quote = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`;
-  const rows: unknown[][] = [['Ngày', 'Giờ ngủ', 'Tâm trạng /5', 'Căng thẳng /5', 'Vận động (phút)', 'Cơn / dấu hiệu đã ghi', 'Đã uống', 'Đã bỏ', 'Chưa xác nhận (đã đến giờ)', 'Bước chân', 'Nguồn bước', 'Đi bộ + chạy (km)', 'Nguồn quãng đường', 'Buổi đi bộ (phút)', 'Nguồn buổi đi bộ']];
+  const rows: unknown[][] = [['Ngày', 'Giờ ngủ', 'Tâm trạng /5', 'Căng thẳng /5', 'Vận động (phút)', 'Cơn / dấu hiệu đã ghi', 'Đã uống', 'Đã bỏ', 'Chưa xác nhận (đã đến giờ)', 'Bước chân', 'Nguồn bước', 'Đi bộ + chạy (km)', 'Nguồn quãng đường', 'Buổi đi bộ (phút)', 'Nguồn buổi đi bộ', 'Khó chịu đã ghi', 'Bối cảnh ghi cùng cơn']];
   for (const date of periodDates(days)) {
     const c = data.checkIns.find(c => c.date === date);
     const doses = scheduledDoses(data, date).filter(d => d.scheduledAt <= new Date());
     const activity = data.movement?.[date];
     rows.push([date, c?.sleep, c?.mood, c?.stress, c?.exercise, data.seizures.filter(s => localDate(new Date(s.occurredAt)) === date).length,
       doses.filter(d => d.log?.status === 'taken').length, doses.filter(d => d.log?.status === 'skipped').length, doses.filter(d => !d.log).length,
-      activity?.steps?.value, activity?.steps?.source, activity?.distanceKm?.value, activity?.distanceKm?.source, activity?.walkingMinutes?.value, activity?.walkingMinutes?.source]);
+      activity?.steps?.value, activity?.steps?.source, activity?.distanceKm?.value, activity?.distanceKm?.source, activity?.walkingMinutes?.value, activity?.walkingMinutes?.source, c?.symptoms?.join('; '),
+      [...new Set(data.seizures.filter(s => localDate(new Date(s.occurredAt)) === date).flatMap(s => s.contexts ?? []))].join('; ')]);
   }
   return '\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n');
 }

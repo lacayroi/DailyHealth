@@ -1,0 +1,56 @@
+import { test, expect } from '@playwright/test';
+
+test('tracks remaining medicine and reminds before it runs out', async ({ page }) => {
+  await page.goto('./#medications');
+  await page.getByRole('button', { name: 'Thêm thuốc', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Tên thuốc').fill('Thuốc A');
+  await dialog.getByLabel('Liều mỗi lần theo đơn').fill('1 viên');
+  await dialog.getByLabel('Giờ uống 1').fill('00:00');
+  await dialog.getByRole('button', { name: 'Lưu lịch thuốc' }).click();
+  await page.getByRole('button', { name: 'Theo dõi số thuốc còn lại' }).click();
+  await dialog.getByLabel('Số viên đang có').fill('6');
+  await dialog.getByRole('button', { name: 'Lưu số thuốc' }).click();
+  await page.getByRole('button', { name: 'Đã uống', exact: true }).click();
+  await expect(page.getByText('Còn khoảng 5 viên · 5 ngày')).toBeVisible();
+  await page.goto('./#today');
+  await expect(page.getByRole('heading', { name: 'Thuốc A còn khoảng 5 ngày' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `test-results/care-today-${test.info().project.name}.png` });
+});
+
+test('times a seizure across a reload, warns at five minutes and records context', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.clock.install();
+  await page.goto('./#profile');
+  await page.getByLabel(/Số cấp cứu/).fill('115');
+  await page.getByRole('button', { name: 'Lưu hồ sơ' }).click();
+  await page.goto('./#today');
+  const dialog = page.getByRole('dialog'), help = page.getByRole('button', { name: 'Mở hướng dẫn hỗ trợ khẩn cấp' });
+  await help.click(); await dialog.getByRole('button', { name: 'Bấm giờ cơn' }).click();
+  await page.clock.fastForward('02:00');
+  await page.reload(); await help.click();
+  await expect(dialog.getByRole('timer')).toHaveText(/^02:0\d$/);
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await page.clock.fastForward('03:00');
+  await expect(dialog.getByRole('alert')).toContainText('Gọi cấp cứu ngay');
+  await expect(dialog.getByRole('link', { name: 'Gọi 115', exact: true })).toHaveAttribute('href', 'tel:115');
+  await page.screenshot({ path: `test-results/care-timer-${test.info().project.name}.png` });
+  await dialog.getByRole('button', { name: 'Cơn đã dừng' }).click();
+  await dialog.getByRole('button', { name: 'Ghi nhận cơn này' }).click();
+  await expect(dialog.getByLabel('Thời lượng ước tính (phút)')).toHaveValue(/^5(\.\d)?$/);
+  await dialog.getByRole('checkbox', { name: 'Thiếu ngủ' }).check();
+  await dialog.getByLabel('Lúc xảy ra').selectOption('Đang ngủ');
+  await page.screenshot({ path: `test-results/care-form-${test.info().project.name}.png` });
+  await dialog.getByRole('button', { name: 'Lưu ghi nhận cơn' }).click();
+  await page.getByRole('button', { name: /Ghi nhận hôm nay|Cập nhật hôm nay/ }).click();
+  await dialog.getByRole('checkbox', { name: 'Phát ban' }).check();
+  await expect(dialog.getByText(/liên hệ bác sĩ ngay hôm nay/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Lưu ghi nhận', exact: true }).click();
+  await page.goto('./#journal');
+  await expect(page.getByText(/· Đang ngủ/)).toBeVisible();
+  await page.goto('./#reports');
+  await expect(page.getByText('Thiếu ngủ')).toBeVisible(); await expect(page.getByText('Phát ban')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
