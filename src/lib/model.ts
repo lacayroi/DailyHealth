@@ -1,4 +1,4 @@
-import { validMovement, type MovementHistory } from './movement';
+import { validMovement, type MovementHistory } from './movement.ts';
 export type Tab = 'today' | 'medications' | 'journal' | 'reports' | 'profile';
 export type DoseStatus = 'taken' | 'skipped';
 export interface Profile {
